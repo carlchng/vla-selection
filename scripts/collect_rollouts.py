@@ -50,7 +50,7 @@ if eps:
     size = sum(f.stat().st_size for f in rd.rglob("*") if f.is_file())
     vid = sum(f.stat().st_size for f in (rd / "videos").glob("*.mp4"))
     wall = sum(e["wall_s"] for e in eps)
-    n_full = n_per * len(args.task_list) if not args.estimate else tc["episodes_per_task"] * 10
+    n_full = tc["episodes_per_task"] * 10  # always extrapolate to the planned full run
     est = dict(n_done=len(eps), success_rate=float(np.mean([e["success"] for e in eps])),
                mean_len=float(np.mean([e["length"] for e in eps])),
                mean_decisions=float(np.mean([e["n_decisions"] for e in eps])),

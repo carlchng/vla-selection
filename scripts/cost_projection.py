@@ -35,9 +35,15 @@ base = load_run(cfg, f"baseline_h{h}{tag}") or load_run(cfg, f"hsweep_h{h}{tag}"
 steps = float(np.mean([e["length"] for e in base]))
 decs = float(np.mean([e["n_decisions"] for e in base]))
 env_s = float(np.mean([(e["wall_s"] - e["policy_s"]) / max(e["length"], 1) for e in base]))
-# plain mode runs pre-processing every step; its policy time per decision upper-bounds prep + K=1 sampling
-plain_pol = float(np.mean([e["policy_s"] / max(e["n_decisions"], 1) for e in base]))
-prep = max(plain_pol - pre - (icpt + slope), 0.0)
+# obs preprocessing per decision: measured selection runs give policy_s = decisions * (prep + prefix +
+# denoise(K)); fall back to the plain run, which preprocesses every env step (h times per decision).
+sel_eps = [e for d in root.glob(f"sel_*_h{h}{tag}") for e in load_run(cfg, d.name)]
+if sel_eps:
+    prep = float(np.mean([e["policy_s"] / max(e["n_decisions"], 1) - pre - icpt - slope * e["K"] for e in sel_eps]))
+else:
+    plain_pol = float(np.mean([e["policy_s"] / max(e["n_decisions"], 1) for e in base]))
+    prep = (plain_pol - pre - icpt - slope) / h
+prep = max(prep, 0.0)
 
 
 def ep_s(K):

@@ -55,3 +55,16 @@
   `caffeinate -i`. Resume with: `PY=<env python> bash tests/mac_smoke.sh` (finished episodes are skipped).
 - Not yet exercised end-to-end on the Mac: steps 3–13 (scripts written; sampler equivalence/timing,
   state generation format/reproducibility and LIBERO rendering were checked separately above).
+
+## Mac end-to-end smoke chain — completed 2026-11-15 (`runs/mac_smoke3.log`, all 13 steps, EXIT 0)
+- Fixed on the way: Robometer batches must hold equal frame counts (LeRobot stacks per-frame outputs);
+  verified batch size 1 vs 3 gives identical p and s. Robometer on MPS: 95 s load, 2.3 s/query.
+- Step 4 re-check: equivalence 0.0 on 3 observations; 32/32 distinct candidates; 1 prefix call per sample;
+  K=8 0.73 s vs 1.43 s naive, K=32 2.63 s vs 5.79 s naive (MPS).
+- Step 6 [4 eps]: success pred 4/4; final progress 3/4 at 0.5 (failure t0_eval0 scored 0.74).
+- Step 7: generated states OK (no overlap/duplicates). Step 8: 2.7 MB/episode → ≈5.4 GB for 2,000.
+- Step 10 [2 eps]: y_progress ≠ y_outcome on 67% of the failed episode's decisions.
+- Cost model fixed (obs-prep term); K=8 modelled 41 s/episode vs measured 36–44 s on the Mac.
+- Shared Phases 1–2 ≈ 130 Mac-hours single process → must measure on the GPU (60 h cap).
+- Fixed: collection summary now extrapolates to the planned 2,000 episodes; Robometer plot hides empty panels.
+- REPORT.md written (status, protocol, data format, cost, deviations, THE FORK). Stopped at the fork.

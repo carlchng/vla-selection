@@ -101,6 +101,8 @@ for ax, r in zip(axes.flat, pick):
     ax.plot(r["b"][i_star], r["p"][i_star], "r*", ms=14, label=f"peak (chunk {i_star - 1})")
     ax.set(title=f"{r['name']}  z={int(r['z'])}", xlabel="env step", ylim=(-0.05, 1.05))
     ax.legend(fontsize=7)
+for ax in list(axes.flat)[len(pick):]:
+    ax.axis("off")
 fig.suptitle(f"Robometer progress on baseline rollouts (top: successes, bottom: failures), budget={rc['frame_budget']} frames")
 fig.tight_layout()
 fig.savefig(od / "progress_examples.png", dpi=110)
