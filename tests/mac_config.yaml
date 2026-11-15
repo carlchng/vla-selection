@@ -1,0 +1,55 @@
+# Single config for the whole project. Scripts read this; CLI flags only override run sizes.
+seed: 0                      # global base seed; every other seed is derived from it deterministically
+device: auto                 # auto -> cuda > mps > cpu
+out_dir: runs                # all outputs (videos, npz, json) go under here; gitignored
+
+policy:
+  repo_id: HuggingFaceVLA/smolvla_libero
+  revision: 6721902bc4d61e50a3bfdb11dfb4cb626f05d102   # pinned commit
+  fallback_repo_id: lerobot/smolvla_libero
+
+env:
+  suite: libero_10
+  max_steps: 520             # LeRobot TASK_SUITE_MAX_STEPS["libero_10"]
+  obs_size: 360              # LeRobot LiberoEnvConfig default (what lerobot-eval uses)
+  num_steps_wait: 10         # LeRobot LiberoEnv default settle steps after reset
+  n_eval_states: 50          # standard LIBERO init states per task -> 500 eval episodes
+  video_fps: 20
+
+h:                           # execution horizon (Phase 1 step 2)
+  candidates: [1, 5, 10]
+  chosen: 10                # MAC SMOKE ONLY: real value comes from the h sweep
+  tolerance_points: 5.0
+
+sampling:
+  k_train: 32                # candidates per decision point during training rollouts
+  k_eval: [4, 8, 16]
+
+headroom:
+  states_per_task: 10
+  attempts: 8
+  k_criticality: 32
+
+robometer:
+  repo_id: lerobot/Robometer-4B
+  frame_budget: 8            # RobometerConfig.max_frames default; we uniformly subsample to this
+  batch_size: 2
+  success_threshold: 0.5
+  check_episodes: 50
+  check_min_failures: 20
+
+train_data:
+  episodes_per_task: 200
+  state_seed_offset: 1000000 # training init-state seeds = offset + task*10000 + j (disjoint from eval)
+  n_chunks: 40               # resumable shards
+  val_frac: 0.1
+  nested_sizes: [500, 1000]
+
+targets:
+  gamma: 0.99
+  diver_temp: 0.5
+  diver_clip: 2.5
+
+bootstrap:
+  n_resamples: 10000
+  ci: 0.95

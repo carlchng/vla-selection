@@ -45,3 +45,13 @@
 `sample_candidates` with K=1 and the same noise reproduces `policy.predict_action_chunk` exactly
 (max |Δ| = 0.0); candidate 0 of K=4 equals K=1 exactly. MPS timings per decision: prefix ≈ 0.09–0.12 s
 (flat in K), denoise 0.16 / 0.58 / 2.47 s for K = 1 / 8 / 32.
+
+## Mac end-to-end smoke chain (`tests/mac_smoke.sh`, tag `_mac`) — interrupted 2026-11-14 19:25
+- Step 2 (h sweep, tasks 0 and 5, 1 state each, h ∈ {1,5,10}) completed: task 0 fails, task 5 succeeds at
+  every h; decisions/episode 355 / 75 / 37 (h = 1 / 5 / 10). Code path OK; numbers meaningless at n=2.
+- Step 3 started, then stopped by me: the laptop was on battery at **3%** with Low Power Mode on and
+  kept entering sleep (pmset log), which produced 1.5–24 min gaps between episodes. Not a code hang.
+  Timings from this Mac are therefore unreliable as cost inputs. `tests/mac_smoke.sh` now runs under
+  `caffeinate -i`. Resume with: `PY=<env python> bash tests/mac_smoke.sh` (finished episodes are skipped).
+- Not yet exercised end-to-end on the Mac: steps 3–13 (scripts written; sampler equivalence/timing,
+  state generation format/reproducibility and LIBERO rendering were checked separately above).
