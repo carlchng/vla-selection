@@ -48,11 +48,12 @@ Evaluation set: 10 tasks × LIBERO standard init states 0–49. Seeds are determ
 Candidate k's noise therefore does not depend on K. First-of-K reproduces the K=1 policy, and the
 K=8 pool is a prefix of the K=16 pool.
 
-## 3. h sweep and choice — [pending GPU]
+## 3. h sweep and choice — h = 10 fixed without a sweep (deviation, see §12.8)
 `scripts/h_sweep.py` runs h ∈ {1, 5, 10} on 10 states per task and picks the largest h within 5 points of
 the best. [mac-test]: tasks 0 and 5, 1 state each. Task 0 failed and task 5 succeeded at every h.
 Decisions per episode were 355 / 75 / 37 for h = 1 / 5 / 10. This is a code check only. `config.yaml h.chosen`
-is deliberately `null` until the GPU sweep, and every later script refuses to run while it is null.
+was then set to 10 by team decision on 2026-11-15, without running the sweep (§12.8). A small sweep
+(`scripts/h_sweep.py --states-per-task 3`) can still be run later to check the choice.
 
 ## 4. Baseline — [pending GPU]
 `scripts/baseline.py` runs LeRobot's own `select_action` with `n_action_steps = h` on 500 episodes, saving
@@ -86,7 +87,7 @@ MPS timings, seconds per decision:
   task 5 succeeded). The 10-per-task CI comparison is pending GPU.
 
 ## 6. Headroom and criticality — [pending GPU]
-`scripts/headroom.py` runs 8 attempts per state with different noise namespaces and reports pass@1 (mean
+`scripts/headroom.py` runs 8 attempts on 5 states per task (reduced from 10, §12.8) with different noise namespaces and reports pass@1 (mean
 over attempts) and pass@8. Attempt 0 draws K=32 candidates at every decision to log u (its trajectory is
 the policy's own, because candidate noises do not depend on K). It reports the distribution of u, within- vs
 between-episode variance, u by normalized episode time, and u in successful vs failed episodes.
@@ -205,6 +206,13 @@ about 61 Mac hours per branch at K ≤ 16.
    - `egl_probe` does not build on macOS.
    - The `imageio` v2 mp4 reader failed.
    - The laptop slept on 3% battery mid-run.
+8. **Time-saving cuts for the CARC runs (team decision, 2026-11-15).**
+   - **h = 10 fixed without the h sweep** (saves about 5 GPU-hours). h = 10 means 37 decisions per
+     episode instead of 355 at h = 1, and selection cost scales with decisions. The brief's rule (largest h
+     within 5 points of the best) was not applied, so h = 10 may cost some baseline success.
+   - **Headroom on 5 states per task** (400 episodes) instead of 10 (800). pass@1/pass@8 CIs are wider.
+   - **Baseline may drop to 20 states per task** (200 episodes) if the queue or episodes are slow. If so,
+     this is stated next to the baseline number.
 
 ## 13. THE FORK — decisions now needed
 Everything above is shared. These decisions need the GPU numbers. For each, the measurements that bear on

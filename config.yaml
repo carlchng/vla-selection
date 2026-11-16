@@ -18,7 +18,7 @@ env:
 
 h:                           # execution horizon (Phase 1 step 2)
   candidates: [1, 5, 10]
-  chosen: null               # filled in after the sweep; every later script refuses to run while null
+  chosen: 10                 # FIXED without the sweep (team decision 2026-11-15, saves ~5 GPU-h); see NOTES.md
   tolerance_points: 5.0
 
 sampling:
@@ -26,7 +26,7 @@ sampling:
   k_eval: [4, 8, 16]
 
 headroom:
-  states_per_task: 10
+  states_per_task: 5          # reduced from the brief's 10 (team decision 2026-11-15)
   attempts: 8
   k_criticality: 32
 

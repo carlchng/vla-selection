@@ -68,3 +68,12 @@
 - Shared Phases 1–2 ≈ 130 Mac-hours single process → must measure on the GPU (60 h cap).
 - Fixed: collection summary now extrapolates to the planned 2,000 episodes; Robometer plot hides empty panels.
 - REPORT.md written (status, protocol, data format, cost, deviations, THE FORK). Stopped at the fork.
+
+## 2026-11-15 — CARC (Discovery) setup and time-saving cuts
+- Running on USC CARC, account `biyik_2018`; repo and heavy files on `/scratch1/$USER` (HF cache `hf_cache`).
+  Installs and GPU work go in Slurm jobs (login-node banner forbids coding agents there).
+- `carc/env.sh` (from teammate's runbook commit 11ea334) patched: batch jobs submitted from a non-login shell
+  have no Lmod `module` function, so it now sources `/etc/profile.d/modules.sh` when needed.
+- **Team decision:** follow `carc/RUNBOOK.md` cuts. h = 10 fixed without the sweep (`config.yaml h.chosen: 10`);
+  headroom on 5 states/task; baseline may fall back to 20 states/task if slow. Recorded in REPORT.md §12.8.
+- GPU jobs pinned to A40 (`--gres=gpu:a40:1`) so timings are comparable across runs.

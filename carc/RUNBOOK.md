@@ -4,23 +4,23 @@ Goal for today: (1) baseline reproduction, (2) headroom gate, (3) Robometer labe
 (4) start training-rollout collection so it runs overnight. Everything is resumable: if a job dies
 or times out, resubmit the same command and finished episodes are skipped.
 
-## 0. One-time setup (~30-45 min, do this first)
+## 0. One-time setup, every person who submits jobs (~30-45 min, do this first)
 ```bash
 ssh <netid>@discovery.usc.edu
 myaccount                                   # shows your Slurm account name -> use as <acct> below
 mkdir -p /scratch1/$USER && cd /scratch1/$USER
 # copy the repo here (scp the zip from your laptop, then unzip) so it ends up at /scratch1/$USER/vla-selection
 cd vla-selection && mkdir -p logs
-export HF_HOME=/scratch1/$USER/hf_cache
-module purge; module load conda             # if missing: install miniforge into /project or /scratch1
-bash setup_env.sh vlasel                    # creates env, initializes LIBERO, downloads all models
-sed -i 's/^  chosen: null/  chosen: 10/' config.yaml    # h = 10 (see "h choice" below)
-grep -n "chosen:" config.yaml               # check it now says 10
+sbatch carc/setup.sbatch                    # per person: builds env in ~/.conda + models in /scratch1/$USER/hf_cache
+                                            # on a CPU compute node (~30 min; never on the login node)
+squeue -u $USER; tail logs/vlasel-setup-*.out   # wait for "Done."
+grep -n "chosen:" config.yaml               # h = 10 is already set in the repo (see "h choice" below)
 ```
 
 ## 1. Smoke test on a GPU node (~10 min) — do not skip
+`sbatch carc/smoke.sbatch` does the same as a batch job (A40), or interactively:
 ```bash
-salloc --partition=gpu --gres=gpu:1 --cpus-per-task=8 --mem=32G --time=01:00:00 --account=<acct>
+salloc --partition=gpu --gres=gpu:a40:1 --cpus-per-task=8 --mem=32G --time=01:00:00 --account=<acct>
 source carc/env.sh
 python scripts/smoke_test.py                # versions + nvidia-smi + 1 episode + video
 exit
@@ -28,6 +28,8 @@ exit
 If it fails on rendering (EGL errors): `export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa` and retry.
 
 ## 2. Submit the runs (all at once; they are independent)
+**Split runs between people — do not submit the same run twice.** Each person's `runs/` is separate, so
+two people running the baseline just burns GPU-hours twice. Claim a run in the team checklist first.
 ```bash
 cd /scratch1/$USER/vla-selection
 # baseline: 500 episodes, 4 GPUs x 4 processes = 16 shards
