@@ -67,7 +67,7 @@ def sync(device: torch.device) -> None:
 
 def write_json(path: Path, obj) -> None:
     path = Path(path)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(path.suffix + f".{os.getpid()}.tmp")  # per-process: shards write the same files
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=1, default=_json_default)
     tmp.replace(path)
@@ -85,7 +85,7 @@ def _json_default(o):
 
 def save_npz_atomic(path: Path, **arrays) -> None:
     path = Path(path)
-    tmp = path.with_name(path.stem + ".tmp.npz")
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.tmp.npz")
     np.savez_compressed(tmp, **arrays)
     tmp.replace(path)
 

@@ -46,12 +46,16 @@ for t in args.task_list:
                 continue
             states.append(st)
             seeds.append(s)
-        # reproducibility spot check
+        # reproducibility spot check. The saved states (not the seeds) are what training uses, so tiny float
+        # differences from MuJoCo settling after many resets are recorded, not fatal; a different object
+        # layout (large difference) is.
         E.seed(seeds[0])
         E.reset()
-        assert np.array_equal(E.get_sim_state(), states[0]), "state generation is not reproducible"
+        repro = float(np.abs(E.get_sim_state() - states[0]).max())
+        assert repro < 1e-3, f"state generation is not reproducible (max |diff| {repro:.3g})"
         env.close()
-        save_npz_atomic(f, states=np.stack(states), seeds=np.array(seeds), rejected=np.array(rejected, int))
+        save_npz_atomic(f, states=np.stack(states), seeds=np.array(seeds), rejected=np.array(rejected, int),
+                        repro_max_abs_diff=np.array(repro))
     d = np.load(f)
     S = d["states"]
     assert S.shape[1] == std.shape[1], "state format differs from LIBERO init files"
@@ -64,7 +68,8 @@ for t in args.task_list:
              exact_overlap_with_eval=int((d_te == 0).sum()),
              min_dist_train_to_eval=float(d_te.min()), median_nn_train_to_eval=float(np.median(d_te.min(1))),
              min_dist_eval_to_eval=float(d_ee.min()), median_nn_eval_to_eval=float(np.median(d_ee.min(1))),
-             min_dist_train_to_train=float(d_tt.min()))
+             min_dist_train_to_train=float(d_tt.min()),
+             repro_max_abs_diff=float(d["repro_max_abs_diff"]) if "repro_max_abs_diff" in d else None)
     r["ok"] = bool(r["exact_overlap_with_eval"] == 0 and r["min_dist_train_to_eval"] > 1e-4 and r["min_dist_train_to_train"] > 1e-4)
     report[t] = r
     print(t, r, flush=True)

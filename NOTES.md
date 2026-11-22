@@ -77,3 +77,10 @@
 - **Team decision:** follow `carc/RUNBOOK.md` cuts. h = 10 fixed without the sweep (`config.yaml h.chosen: 10`);
   headroom on 5 states/task; baseline may fall back to 20 states/task if slow. Recorded in REPORT.md §12.8.
 - GPU jobs pinned to A40 (`--gres=gpu:a40:1`) so timings are comparable across runs.
+
+## 2026-11-21 — CARC jobs (A40)
+- Queued: headroom 14451379 (5 states/task x 8 attempts), h sweep 14451448 (h = 10,5,1, 10 states/task),
+  verify_sampling 14451438, train states 14451526. Baseline 34.0% [30.4, 37.6] comes from Chinmay's run.
+- CPU (`main`) nodes cannot build LIBERO envs: no GPU for EGL and no libOSMesa. gen_train_states failed on
+  both (14451437 EGL, 14451453 osmesa); it now runs on an A40 (~15 min). `carc/cpu.sbatch` is unusable
+  for anything that creates an env until OSMesa is installed.
