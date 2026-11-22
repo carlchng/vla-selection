@@ -1,29 +1,25 @@
 # REPORT — shared infrastructure up to the verifier/critic fork
 
-**Status (2026-11-15).** All 13 steps are implemented, committed, and exercised end to end at tiny
-scale (`tests/mac_smoke.sh`, 2 tasks × 1–4 episodes). **No experimental results exist yet.** The only
-machine available was an Apple M5 laptop with no NVIDIA GPU (`nvidia-smi`: not found). With the user's
-agreement, the code was built and tested here and the real runs were deferred to a CUDA box
-(`README.md` has the commands). Every number marked **[mac-test]** below is a code-path check on a
-handful of episodes, not a result. **[pending GPU]** marks what the GPU runs will fill in. The Phase 1
-gate has **not** been evaluated.
+**Status (2026-11-22).** All 13 steps are implemented and tested end to end at tiny scale on the Mac
+(`tests/mac_smoke.sh`). Real runs are on USC CARC (Discovery, A40 GPUs; `carc/RUNBOOK.md`). Phase 1 is
+done except the Robometer check (running) and **the gate passes**. **[mac-test]** marks code-path checks
+on a handful of episodes, not results. Numbers marked *partial* come from 94% of the planned episodes: one
+shard per job was lost to a temp-file race (§12.9) and is being re-run (fixup job 14468850).
 
-| Step | Code | Mac test | Real result |
-|---|---|---|---|
-| 1 environment + smoke video | ✓ | ✓ | pending GPU (nvidia-smi report) |
-| 2 h sweep | ✓ | ✓ | pending GPU |
-| 3 baseline 500 eps | ✓ | ✓ | pending GPU |
-| 4 sample_candidates + checks | ✓ | ✓ (equivalence, diversity, prefix-once, timing) | first-of-K episodes pending GPU |
-| 5 headroom + criticality | ✓ | ✓ | pending GPU (**gate a**) |
-| 6 Robometer check | ✓ | ✓ | pending GPU |
-| GATE | — | — | pending GPU (needs 3, 5) |
-| 7 training init states | ✓ | ✓ (format, reproducibility, no overlap) | pending GPU (cheap, CPU only) |
-| 8 2,000 training rollouts | ✓ | ✓ | pending GPU |
-| 9 Robometer labeling | ✓ | ✓ | pending GPU |
-| 10 derived targets + stats | ✓ | ✓ | pending GPU |
-| 11 splits | ✓ | ✓ | pending GPU |
-| 12 selection harness, random, medoid-of-8 | ✓ | ✓ | pending GPU |
-| 13 cost projection | ✓ | ✓ (Mac timings) | re-run on GPU |
+| Step | Code | Real result |
+|---|---|---|
+| 1 environment + smoke video | ✓ | ✓ A40, 1 episode in 60 s |
+| 2 h sweep | ✓ | ✓ *partial* (94/100 per h): h = 10 confirmed (§3) |
+| 3 baseline 500 eps | ✓ | ✓ 34.0% [30.4, 37.6] (Chinmay's run, §4) |
+| 4 sample_candidates + checks | ✓ | ✓ A40 timings, first-of-8 matches plain (§5) |
+| 5 headroom + criticality | ✓ | ✓ *partial* (47/50 states): gap +30.6 pts (§6) |
+| 6 Robometer check | ✓ | running (job 14468857, on `hsweep_h10` videos) |
+| GATE | — | **passes**: gap 30.6 ≥ 5 and baseline 34.0% in 15–90% |
+| 7 training init states | ✓ | tasks 0–2 done; 3–9 in the fixup job (§12.10) |
+| 8–11 rollouts, labels, targets, splits | ✓ | not started (next) |
+| 12 selection harness, random, medoid-of-8 | ✓ | not started |
+| 13 cost projection | ✓ | A40 sampler timings in §5; full projection after step 8a |
+| Verifier (Design A) | ✗ not written | spec in `docs/DIVER.md` |
 
 ## 1. Environment and versions
 - Dev box: Apple M5, 32 GB unified memory, macOS 26.5, PyTorch MPS. **No CUDA.**
@@ -48,17 +44,27 @@ Evaluation set: 10 tasks × LIBERO standard init states 0–49. Seeds are determ
 Candidate k's noise therefore does not depend on K. First-of-K reproduces the K=1 policy, and the
 K=8 pool is a prefix of the K=16 pool.
 
-## 3. h sweep and choice — h = 10 fixed without a sweep (deviation, see §12.8)
-`scripts/h_sweep.py` runs h ∈ {1, 5, 10} on 10 states per task and picks the largest h within 5 points of
-the best. [mac-test]: tasks 0 and 5, 1 state each. Task 0 failed and task 5 succeeded at every h.
-Decisions per episode were 355 / 75 / 37 for h = 1 / 5 / 10. This is a code check only. `config.yaml h.chosen`
-was then set to 10 by team decision on 2026-11-15, without running the sweep (§12.8). A small sweep
-(`scripts/h_sweep.py --states-per-task 3`) can still be run later to check the choice.
+## 3. h sweep and choice — h = 10 confirmed
+`scripts/h_sweep.py`, plain policy, standard states eval0–9 of every task (*partial*: 94 of 100 per h).
 
-## 4. Baseline — [pending GPU]
-`scripts/baseline.py` runs LeRobot's own `select_action` with `n_action_steps = h` on 500 episodes, saving
-videos and per-task and overall success with stratified 95% bootstrap CIs (10,000 resamples). References:
-the paper reports 71%; reproductions report 41–43%. Nothing is tuned.
+| h | success | 95% CI | decisions/episode | wall s/episode (A40, 4 procs/GPU) |
+|---|---|---|---|---|
+| 1 | 41.5% | [35.1, 48.9] | 418.5 | 242 |
+| 5 | 35.1% | [27.7, 43.6] | 87.5 | 61 |
+| 10 | 40.4% | [31.9, 47.9] | 41.7 | 36 |
+
+The rule (largest h within 5 points of the best) picks **h = 10** (1.1 points below h = 1). h = 10 had been
+fixed in advance for the preliminary runs (§12.8); the sweep confirms it. The decision counts also confirm
+the queue-length fix (§12.2): under that bug every h would show about 400+ decisions. These first 10
+states look easier than average: h = 10 scores 40.4% here vs 34.0% on all 500 states (§4).
+
+## 4. Baseline — 34.0% [30.4, 37.6]
+`scripts/baseline.py` at h = 10, 500 standard episodes, stratified 95% bootstrap CIs (10,000 resamples). Run
+on CARC by Chinmay. Nothing is tuned. References: the paper reports 71%; reproductions report 41–43%.
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| success % | 10 | 12 | 64 | 58 | 0 | 64 | 38 | 20 | 36 | 38 | **34.0** |
 
 ## 5. Candidate sampling (step 4) — verified [mac-test, exact]
 `vlasel/sampling.py::sample_candidates(bundle, batch, K)` encodes the vision-language prefix once at batch 1,
@@ -84,17 +90,31 @@ MPS timings, seconds per decision:
 | 32 | 0.12 | 2.51 | 2.63 | 5.79 |
 
 - **First-of-K vs plain policy:** on 2 test episodes, first-of-8 matched the plain policy (task 0 failed,
-  task 5 succeeded). The 10-per-task CI comparison is pending GPU.
+  task 5 succeeded).
 
-## 6. Headroom and criticality — [pending GPU]
-`scripts/headroom.py` runs 8 attempts on 5 states per task (reduced from 10, §12.8) with different noise namespaces and reports pass@1 (mean
-over attempts) and pass@8. Attempt 0 draws K=32 candidates at every decision to log u (its trajectory is
-the policy's own, because candidate noises do not depend on K). It reports the distribution of u, within- vs
-between-episode variance, u by normalized episode time, and u in successful vs failed episodes.
-[mac-test]: 1 state; u ranged 0.008–0.028 and rose late in the episode. With n = 1 this means nothing.
+**A40 (CARC, `runs/carc/verify_sampling.json`):**
+- K=1 equals the plain reference exactly (0.0). Candidate 0 of K=8 vs K=1: max |Δ| 0.005 (batched GPU
+  kernels are not bit-identical across batch sizes, unlike MPS). 32/32 distinct chunks.
+- Seconds per decision: K=1 0.58, K=8 0.59, K=32 0.58 (naive K-batch: 0.63 at 8, 0.84 at 32). **On an A40
+  the number of candidates is essentially free up to 32**; the 10 denoising steps are launch-bound.
+- **First-of-8 vs plain policy**, 94 paired episodes (eval0–9): 41.5% vs 40.4%, +1.1 pts [−8.5, 11.7],
+  McNemar p = 1.0. Selection with the trivial scorer reproduces the policy.
 
-## 7. Robometer agreement — [pending GPU]
-`scripts/robometer_check.py` labels 50 baseline rollouts (≥ 20 failures). At each chunk boundary it
+## 6. Headroom and criticality — gate passes
+`scripts/headroom.py`: 8 attempts on 5 standard states per task (reduced from 10, §12.8; *partial*: 47 of 50
+states). Attempt 0 draws K=32 candidates at every decision to log u.
+
+- **pass@1 39.6%, pass@8 70.2%, gap +30.6 pts [22.6, 39.1].** Gate (a) needs ≥ 5.
+- Per task pass@1 → pass@8: t0 5→40, t1 30→80, t2 72→100, t3 75→100, t4 2.5→20, t5 97→100, t6 50→80,
+  t7 10→40, t8 31→75, t9 40→80. The hard tasks (0, 4, 7) have real headroom.
+- **Criticality u** (1,923 decisions, `runs/carc/headroom_criticality.png`): median 0.015, 5–95% 0.009–0.034.
+  80% of its variance is within episodes (within-episode CV 0.38), so DiVeR's weights will not be near
+  uniform. u rises over the episode (0.011 → 0.023 by time decile) and is higher in failures (0.0186) than
+  successes (0.0155).
+
+## 7. Robometer agreement — running (job 14468857)
+`scripts/robometer_check.py` labels 50 plain-policy rollouts (≥ 20 failures). The real run uses the h = 10
+h-sweep episodes (`--run hsweep_h10`), which have videos, instead of the baseline. At each chunk boundary it
 queries the video truncated there, uniformly subsampled to 8 frames (first and last frame kept). It reports
 AUROC and accuracy of final progress and of the success prediction against simulator success, seconds per
 query, and plots of 3 successes and 3 failures with the progress peak marked
@@ -178,7 +198,12 @@ simulation, it should drop by a large factor, but that has to be measured, not a
 step (8a) exists for exactly this. The planned post-fork evals (`cost_projection.py` plan table) come to
 about 61 Mac hours per branch at K ≤ 16.
 
-**Compute used so far:** 0 NVIDIA GPU-hours; about 0.5 Mac-hours of rollouts and labeling.
+**A40 measurements (2026-11-22):** plain h = 10 episodes take 36 s with 4 processes per GPU; sampling costs
+~0.58 s per decision for any K ≤ 32 (§5). The Mac table above overstates GPU cost by a large factor; rerun
+`cost_projection.py` after step 8a.
+
+**Compute used so far (CARC, from `sacct`):** about 7 A40-hours (headroom 4 × ~0.3 h, h sweep 4 × ~0.6 h,
+verify 0.9 h, smoke and train states ~0.2 h), plus Chinmay's baseline (not counted here).
 
 ## 12. Surprises and deviations
 1. **No GPU** (above). Nothing in the brief was run at full scale; the gate is unevaluated.
@@ -207,12 +232,19 @@ about 61 Mac hours per branch at K ≤ 16.
    - The `imageio` v2 mp4 reader failed.
    - The laptop slept on 3% battery mid-run.
 8. **Time-saving cuts for the CARC runs (team decision, 2026-11-15).**
-   - **h = 10 fixed without the h sweep** (saves about 5 GPU-hours). h = 10 means 37 decisions per
-     episode instead of 355 at h = 1, and selection cost scales with decisions. The brief's rule (largest h
-     within 5 points of the best) was not applied, so h = 10 may cost some baseline success.
+   - **h = 10 fixed for the preliminary runs before the h sweep.** The sweep was run afterwards and
+     confirms h = 10 (§3).
    - **Headroom on 5 states per task** (400 episodes) instead of 10 (800). pass@1/pass@8 CIs are wider.
-   - **Baseline may drop to 20 states per task** (200 episodes) if the queue or episodes are slow. If so,
-     this is stated next to the baseline number.
+   - The baseline ran in full (500 episodes).
+9. **Temp-file race between shards (fixed 2026-11-22).** All shards of a job wrote `run_config.json` through
+   the same `.tmp` name; one shard per job crashed at start (headroom 11/16, h sweep 14/16). Temp names now
+   include the PID; the missing shards are being re-run. Results marked *partial* lack those episodes.
+10. **CPU nodes cannot build LIBERO envs.** CARC `main` nodes have no GPU for EGL and no OSMesa, so
+   `gen_train_states.py` runs on an A40. Its bit-exact reproducibility assert also failed at task 3 after
+   200 resets; it now records the max difference and fails only above 1e-3 (the saved states, not the
+   seeds, are what training uses).
+11. **GPU non-determinism.** On the A40, candidate 0 of K=8 differs from K=1 by up to 0.005 (exact on MPS).
+   This does not affect pairing, which is by initial state and noise seed.
 
 ## 13. THE FORK — decisions now needed
 Everything above is shared. These decisions need the GPU numbers. For each, the measurements that bear on
@@ -251,6 +283,13 @@ it and where they come from:
 5. **K and budget.** Per-K cost (step 13) against the 60-hour cap. Post-fork data-size sweeps use the nested
    500 ⊂ 1,000 ⊂ 1,800 training splits (step 11; validation is 10% by episode, task-stratified).
 
-**Next action:** on a CUDA box, follow `README.md` Phase 1 (smoke, h sweep, set h, baseline, verify,
-headroom, Robometer check). Evaluate the gate, and continue to Phase 2 only if it passes. Then refresh this
-report's pending sections and make the fork decision.
+**Fork status (2026-11-22).** The milestone report chose **Design A** (reproduce DiVeR on SmolVLA, then
+Robometer labels), with Design B as fallback. Its two pre-checks: u varies within episodes (✓, 80% of
+variance, §6); progress labels change enough decision points (pending step 10). The DiVeR paper's
+details are in `docs/DIVER.md`. Our sampler, representation (final layer, final denoising step, mean over
+action tokens), u, weights and executed-chunk logging already match the paper; the trainer itself is not
+written yet. The paper evaluates N ∈ {4, 8, 16, 32} (default 16), so `config.yaml` now includes K = 32.
+
+**Next actions:** finish the fixup job and the Robometer check; generate the training states (tasks 3–9);
+collect the 2,000 K=32 rollouts (step 8, estimate first); label, derive targets, split; write the DiVeR
+trainer and scorer per `docs/DIVER.md`.

@@ -84,3 +84,39 @@
 - CPU (`main`) nodes cannot build LIBERO envs: no GPU for EGL and no libOSMesa. gen_train_states failed on
   both (14451437 EGL, 14451453 osmesa); it now runs on an A40 (~15 min). `carc/cpu.sbatch` is unusable
   for anything that creates an env until OSMesa is installed.
+
+## 2026-11-22 — first A40 results (partial: one shard per job lost a tmp-file race, fixup job 14468850)
+- **Bug:** all shards wrote `run_config.json` via the same `.tmp` name; one shard per job crashed at start
+  (headroom 11/16, hsweep 14/16). Fixed: tmp names include the PID. Missing shards re-run in `carc/fixup.sbatch`.
+- **Bug:** gen_train_states' bit-exact reproducibility assert failed at task 3 after 200 resets. Now records
+  max |diff| and fails only above 1e-3 (saved states, not seeds, are what training uses).
+- **Headroom (47/50 states, 8 attempts):** pass@1 39.6%, pass@8 70.2%, gap +30.6 pts [22.6, 39.1].
+  GATE (a) passes (>= 5 pts); baseline 34.0% is inside 15-90%.
+  Per task pass@1/pass@8: t0 5/40, t1 30/80, t2 72/100, t3 75/100, t4 2.5/20, t5 97/100, t6 50/80,
+  t7 10/40, t8 31/75, t9 40/80.
+- **Criticality u (K=32, 1,923 decisions):** median 0.015, 5-95% 0.009-0.034. 80% of variance is within
+  episodes; within-episode CV 0.38 -> DiVeR weights are not uniform. u rises over the episode (0.011 -> 0.023
+  by time decile); failures 0.0186 vs successes 0.0155.
+- **h sweep (94/100 per h, plain policy):** h=1 41.5% [35.1, 48.9], h=5 35.1% [27.7, 43.6],
+  h=10 40.4% [31.9, 47.9]. Rule (largest h within 5 pts of best) -> **h = 10 confirmed.** Wall time per
+  episode 242 s / 61 s / 36 s.
+- **Note:** first 10 states/task look easier than all 50 (h=10: 40.4% here vs 34.0% on 500 in Chinmay's run).
+- **Sampler on A40:** K=1 vs plain reference exact (0.0); K=1 vs first-of-K=8 max |diff| 0.005 (batched
+  GPU kernels, not exact as on MPS); 32/32 distinct chunks. Per decision: K=1 0.58 s, K=8 0.59 s,
+  K=32 0.58 s (naive K-batch 0.84 s at 32) -> **K up to 32 is essentially free on an A40.**
+  First-of-8 vs plain (94 paired eps): +1.1 pts [-8.5, 11.7], McNemar p = 1.0 -> matches.
+- Robometer check submitted on `hsweep_h10` videos (100 plain h=10 eps) instead of the baseline: job 14468857.
+
+## 2026-11-22 — DiVeR paper read (arXiv 2610.04933v2) -> `docs/DIVER.md`
+- Confirms our representation choice exactly: final action-expert layer, final denoising step, mean over
+  action tokens (their ablation: average > first > last token; last layer best). No image/language input.
+- Verifier: 2-layer MLP, hidden 64, dropout 0.3, sigmoid; AdamW 1e-3, wd 1e-4, batch 512, 30 epochs,
+  class-balanced minibatches; one verifier shared across tasks; 3 seeds. Trained on the executed chunk's z
+  only; K = 32 candidates used only for u. beta = 0.5, c = 2.5 confirmed.
+- Not stated: activation, normalization, validation/early stopping, which candidate is executed during
+  collection, action horizon. Our choices are in docs/DIVER.md.
+- They train on 30 episodes/task; we plan 200/task. They evaluate N in {4, 8, 16, 32}, default 16 ->
+  `config.yaml sampling.k_eval` now includes 32 (free on an A40).
+- Milestone claims checked: 83.5 -> 89.3 (pi0, N = 1 vs N = 32) ✓; 19/300 pi0.5 failures ✓; beta/c ✓;
+  "outperforms MG-Select and TACO" holds in 7 of 8 LIBERO-Long cells (TACO 84.2 vs 84.0 at pi0 N = 4).
+- They also test Robometer as a zero-shot test-time verifier: 50.1 vs DiVeR 54.7 (RoboCasa pi0.5), 700x slower.

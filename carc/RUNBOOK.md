@@ -63,7 +63,17 @@ sbatch --array=0-7 --account=<acct> --job-name=collect --time=12:00:00 carc/shar
 ```
 
 ## h choice
-The proposal's h sweep costs ~5 GPU-hours more than we have today. We fix h = 10: it means 37
-decisions per episode instead of 355 at h = 1, and selection cost scales with the number of
-decisions. Report it as a fixed choice; a small sweep (`scripts/h_sweep.py --states-per-task 3`)
-can run later.
+h = 10 was fixed for the preliminary runs to save compute (37-52 decisions per episode instead of 355-520
+at h = 1). The h sweep (`scripts/h_sweep.py --hs 10,5,1`, 10 states/task) was run on 2026-11-22 and
+confirms it: h = 1 / 5 / 10 -> 41.5 / 35.1 / 40.4% (REPORT.md section 3).
+
+## Notes from the 2026-11-21/22 runs
+- All GPU jobs request A40s (`--gres=gpu:a40:1`). Expect queue waits of several hours.
+- Results so far: baseline 34.0% (500 eps), headroom gap +30.6 pts (gate passes), A40 sampling ~0.58 s per
+  decision for any K <= 32. See REPORT.md.
+- `carc/cpu.sbatch` (CPU `main` nodes) cannot run anything that builds a LIBERO env: no EGL device and no
+  OSMesa there. Run `gen_train_states.py` on a GPU node: `PROCS=1 sbatch --job-name=trainstates carc/shards.sbatch scripts/gen_train_states.py`.
+- The Robometer check can use any plain h = 10 run with videos, e.g. `sbatch carc/robometer.sbatch --run hsweep_h10 --n 50`.
+- Pull the latest repo before rerunning: a temp-file race between shards (one shard per job crashed at
+  start) and the robosuite `/tmp/robosuite.log` permission error are both fixed in `main`. If your env was
+  built before the robosuite fix, rerun `sbatch carc/setup.sbatch` (it reuses the existing env).

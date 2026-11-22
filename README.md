@@ -1,7 +1,12 @@
 # vla-selection — test-time candidate selection for a frozen SmolVLA on LIBERO-Long
 
-Shared infrastructure up to the verifier/critic fork (see `REPORT.md` for status and the fork).
-SmolVLA's weights are never updated; every run records a weights digest.
+Shared infrastructure up to the verifier/critic fork. SmolVLA's weights are never updated; every run records a
+weights digest.
+
+**Status (2026-11-22):** Phase 1 done on CARC A40s except the Robometer check (running); the gate passes
+(baseline 34.0%, pass@8 − pass@1 = +30.6 pts, h = 10 confirmed). Next: training states, the 2,000 K=32
+rollouts, labeling, and the DiVeR verifier (Design A). Details and numbers: `REPORT.md`; lab notebook:
+`NOTES.md`; DiVeR reimplementation spec: `docs/DIVER.md`; CARC how-to: `carc/RUNBOOK.md`.
 
 ## Layout
 ```
@@ -15,16 +20,20 @@ vlasel/robometer.py    offline Robometer-4B labeling at chunk boundaries
 vlasel/stats.py        bootstrap CIs, paired comparison
 scripts/               one script per step (below)
 tests/mac_smoke.sh     tiny end-to-end run of every step (code-path check only)
+carc/                  CARC (USC Discovery) env, setup, smoke and sharded Slurm scripts + RUNBOOK.md
+docs/DIVER.md          DiVeR paper details vs our choices (verifier spec for Design A)
 ```
 
 ## Running on the GPU box
+On CARC use `carc/RUNBOOK.md` instead (Slurm scripts, A40s). CARC's CPU (`main`) nodes cannot build
+LIBERO envs (no EGL device, no OSMesa), so anything that creates an env must run on a GPU node.
 ```bash
 bash setup_env.sh vlasel && conda activate vlasel
 export MUJOCO_GL=egl
 # Phase 1
 python scripts/smoke_test.py                       # 1: versions + nvidia-smi + 1 episode video
 python scripts/h_sweep.py                          # 2: h in {1,5,10}, 10 states/task -> prints CHOOSE h
-#   -> set h.chosen in config.yaml, record the reasoning in NOTES.md, commit
+#   -> h.chosen = 10 in config.yaml (confirmed by the sweep, see REPORT.md section 3)
 python scripts/baseline.py                         # 3: 500 standard episodes, videos, CIs
 python scripts/verify_sampling.py                  # 4: equivalence, diversity, prefix-once timing, first-of-K check
 python scripts/headroom.py                         # 5: pass@1 / pass@8, criticality u (prints GATE a)
