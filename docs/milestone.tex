@@ -1,0 +1,141 @@
+\documentclass[10pt]{article}
+
+\usepackage[preprint]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Placeholder for numbers that are still pending. Replace before submitting.
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+
+\title{Milestone Report: Should a VLA's Critic Learn from \\ Success Labels or a Reward Model?}
+
+\author{
+  \textbf{Chinmay Khanna} \quad
+  \textbf{Sadokat Khakimova} \quad
+  \textbf{Carl Cheng} \\
+  \textbf{Ruchir Bhatia} \\[4pt]
+  University of Southern California \\
+  \texttt{\{ckhanna, khakimov, carlchen, ruchirbh\}@usc.edu}
+}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+Since the proposal, we found DiVeR~\citep{park2026diver}, a recent method that already covers much of our proposed sparse-label critic, and revised the plan in response to the feedback. Our main plan is now to reproduce DiVeR on SmolVLA, then test whether Robometer's labels improve it, measuring everything against our own baselines. Both this plan and our original design run on the same infrastructure, so we can still fall back to the original (Section~\ref{sec:fork}). The shared code is written, and our first result is the policy-alone baseline, which succeeds in 34.0\% of the 500 LIBERO-Long evaluation episodes (95\% CI 30.4--37.6\%).
+
+\section{Response to Proposal Feedback}
+\noindent\textbf{Why hold the critic and rollouts fixed? Does it matter?} Published selectors change the labels, scorer, objective, and data all at once, so comparing them cannot show which change helped. Holding everything except the labels fixed isolates their effect. In practice, labels are the cheapest thing to improve. Rollouts are the expensive part, especially on a real robot, while labels are computed after the fact. A success label per episode is easy to get but says nothing about which steps went well, and labeling individual steps by hand is costly; DiVeR is designed to avoid it. Robometer gives step-level progress from video at no extra robot time, and our video-only variant tests whether it can replace the success label too. Whether this matters here is an empirical question we can check before training. Progress relabeling changes only failed episodes, and 330 of our 500 baseline episodes fail. Before training, we will also measure how often Robometer agrees with the simulator.
+
+\noindent\textbf{Comparison with existing methods.} Design~A reproduces DiVeR, a recent state-of-the-art selector on LIBERO-Long, and uses it as the baseline our labels must beat. DiVeR already outperforms MG-Select~\citep{jang2026mgselect} and TACO~\citep{yang2025taco} on this benchmark, so we do not rerun them.
+
+\noindent\textbf{Critic underestimation.} The critic learns the returns of the base policy, but at test time later decisions are also selected, so it undervalues the policy we actually deploy. We treat selection as one step of policy improvement: with an accurate critic, picking the best of the base policy's own samples cannot do worse than the base policy, and only the ranking among candidates matters. The bias hurts only when it differs between candidates. The progress labels of Design~A (step~2) reduce one source of it, since they do not blame a chunk for failures that happen later.
+
+\section{Design Changes}
+\label{sec:changed}
+Two findings changed our design.
+
+\noindent\textbf{DiVeR covers our sparse critic.} DiVeR keeps a flow-matching VLA frozen and scores sampled chunks with a two-layer MLP over the action expert's final-layer representation $e$. It trains on the policy's own rollouts, gives every step the episode's outcome ($y_i = z$), and weights the loss toward states where the sampled candidates disagree:
+\begin{equation}
+  u_i = \tfrac{1}{d}\operatorname{tr}\operatorname{Cov}_k\big[e_i^{(k)}\big], \quad
+  w_i = \operatorname{clip}\big(e^{\beta \tilde u_i},\, c^{-1},\, c\big),
+\end{equation}
+where $\tilde u_i$ is $u_i$ standardized within its trajectory, $\beta = 0.5$, and $c = 2.5$. With $\pi_0$ and 32 candidates, it raises LIBERO-Long success from 83.5\% to 89.3\%. Guided Action Flow~\citep{yang2026gaf} similarly trains a critic on rollouts of a frozen SmolVLA. Our proposed sparse critic is close to both methods.
+
+\noindent\textbf{Our dense critic mostly measures final progress.} Let $p_i$ be Robometer's progress when chunk~$i$ starts, so $p_{i+1}$ is the progress after it and $p_{N+1}$ the progress at the end of an episode with $N$ chunks. With the dense reward $r_j = p_{j+1} - p_j$, the proposed return telescopes:
+\begin{equation}
+  y_i = \sum_{j=i}^{N} \gamma^{\,j-i}\,(p_{j+1} - p_j) \;\overset{\gamma = 1}{=}\; p_{N+1} - p_i .
+\end{equation}
+All $K$ candidates at decision point $i$ share $p_i$, so a critic trained on this target ranks them by expected final progress. The intermediate progress readings cancel; with $\gamma = 0.99$, they come back only as a preference for making progress sooner. The proposed dense-versus-sparse comparison is still controlled, but it mostly compares a graded end-of-episode score with a binary one.
+
+\section{Design Methodology}
+\label{sec:fork}
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+ & \textbf{A: DiVeR + labels} & \textbf{B: proposal critic} \\
+\midrule
+Input & action-expert representation & VLM features, state, executed actions \\
+Objective & weighted BCE & return regression \\
+Compared & outcome vs.\ progress-peak vs.\ video-only labels & sparse vs.\ dense vs.\ dense\,+\,outcome returns \\
+Reference & our DiVeR reproduction & policy alone, medoid-of-$K$ \\
+Extra cost & $K{=}32$ candidates logged per decision point & none \\
+Main risk & unspecified DiVeR details & dense signal largely cancels \\
+\bottomrule
+\end{tabular}
+\caption{The two designs. Both use the same rollouts, Robometer labels, and selection harness.}
+\label{tab:designs}
+\end{table}
+
+The two designs are alternatives, not arms of one experiment. They differ in input, objective, and labels (Table~\ref{tab:designs}), so comparing A with B would not isolate any single factor. Within each design, only the labels or rewards change (and, in Design~A, the loss weighting), so those comparisons are controlled. Both are measured against our own baselines, using the same execution horizon, initial states, and noise seeds; published numbers are context only.
+
+\noindent\textbf{Design A, step 1: reproduce DiVeR on SmolVLA.} We reimplement DiVeR with its outcome labels. It must beat the policy alone (34.0\%) at $K = 8$. DiVeR's published results are for $\pi_0$ and $\pi_{0.5}$, so there is no SmolVLA number to match. Instead, we check its central claim, that criticality weighting beats uniform weighting, on our setup. This reproduction is the reference that step~2 must beat. For details the paper leaves out, we execute the first of the $K$ candidates during data collection, use 200 rollouts per task from non-evaluation initial states, and keep SmolVLA's default sampler. We have emailed the DiVeR authors about these details and have not yet received a reply.
+
+\noindent\textbf{Design A, step 2: add Robometer labels.} DiVeR labels every chunk of a failed episode as a failure, including chunks that completed the task's first stage. With $p_{i+1}$ Robometer's progress after chunk~$i$ (as in Section~\ref{sec:changed}) and $i^*$ the earliest chunk after which progress peaks, we instead set
+\begin{equation}
+  y_i = \max\big(z,\ \mathbb{1}[i \le i^*]\big).
+\end{equation}
+Successful episodes keep DiVeR's labels; in failed episodes, chunks up to the peak are positive and later ones negative. A video-only variant replaces $z$ with Robometer's success prediction $\hat z$. We run both labelings with both weightings (uniform and DiVeR's). If progress labels help under both, the result does not depend on how closely our reproduction matches DiVeR. SmolVLA suits this test. DiVeR's $\pi_{0.5}$ LIBERO training data had only 19 failed episodes out of 300, while two-thirds of our episodes fail. On tasks 0, 1, and 4, at most 12\% of episodes succeed (Table~\ref{tab:baseline}), so outcome labels give few or no positive examples there, while progress labels can still credit partial progress.
+
+\noindent\textbf{Design B} is the critic from our proposal. Its three variants remain comparable with one another, and we compare them with the policy alone and medoid-of-$K$, reporting the result as graded versus binary outcome scores (Section~\ref{sec:changed}).
+
+\noindent\textbf{Choosing a design.} We prefer Design~A because it builds on a published method. Before committing, we check that the criticality $u_i$ varies within episodes (otherwise DiVeR's weights are nearly uniform) and that progress labels change enough decision points to matter. If step~1 fails, that is, if our DiVeR does not beat the policy alone, we fall back to Design~B, which uses the same rollouts.
+
+\section{Progress}
+\noindent\textbf{Code.} All shared components are written: a batched $K$-candidate sampler that computes the vision-language prefix once; a rollout logger that records everything both designs need; the Robometer labeler; label, weight, and return computation for both designs; and a selection harness that uses the same initial states and noise seeds for every method and reports paired differences with bootstrap intervals.
+
+\noindent\textbf{Execution horizon.} For these preliminary runs we fix $h = 10$ (the robot executes the first 10 actions of each 50-action chunk before querying the policy again); we will sweep $h \in \{1, 5, 10\}$ before the main experiments. We chose $h = 10$ for two reasons. First, cost: selection samples $K$ candidates at every decision point, and an episode has at most 52 decision points at $h = 10$ versus 520 at $h = 1$. Second, impact: each choice commits the robot to 10 steps, so picking a better candidate can change the outcome, while at $h = 1$ a choice affects a single action and is revisited immediately. Each method uses the same $h$ so the comparison stays fair.
+
+\noindent\textbf{Baseline.} At $h = 10$, the frozen policy succeeds in 34.0\% of the 500 standard episodes (95\% bootstrap interval, stratified by task: 30.4--37.6\%). Success varies widely across tasks, from 0\% to 64\% (Table~\ref{tab:baseline}). A rate below the closed-loop numbers cited in our proposal is consistent with a policy that reacts only every 10 steps. This is the reference for every comparison.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Task & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & All \\
+\midrule
+Success (\%) & 10 & 12 & 64 & 58 & 0 & 64 & 38 & 20 & 36 & 38 & 34.0 \\
+\bottomrule
+\end{tabular}
+\caption{Policy-alone baseline on LIBERO-Long at $h = 10$; 50 episodes per task.}
+\label{tab:baseline}
+\end{table}
+
+% \begin{table}[t]
+% \centering
+% \small
+% \begin{tabular}{@{}p{4.9cm}l@{}}
+% \toprule
+% Measurement & Value \\
+% \midrule
+% pass@1 / pass@8 & \tbd{xx} / \tbd{xx}\% \\
+% Within-episode spread of $u_i$ & \tbd{value} \\
+% Robometer vs.\ simulator success (AUROC) & \tbd{0.xx} \\
+% Labels changed by the progress rule & \tbd{xx}\% \\
+% \bottomrule
+% \end{tabular}
+% \caption{Measurements that decide the design. Red values are pending.}
+% \label{tab:prelim}
+% \end{table}
+
+\section{Remaining Plan}
+\textbf{Week~1:} run the headroom check, check Robometer's labels against simulator success, and choose a design. \textbf{Week~2:} collect and label the 2{,}000 training rollouts. \textbf{Week~3:} reproduce DiVeR (step~1), train with Robometer labels (step~2), and evaluate at $K \in \{4, 8, 16\}$. \textbf{Week~4:} run the video-only variant and, if time allows, a training-set-size sweep; then write the final report.
+
+\bibliography{custom}
+
+\end{document}
