@@ -19,7 +19,7 @@ shard per job was lost to a temp-file race (§12.9) and is being re-run (fixup j
 | 8–11 rollouts, labels, targets, splits | ✓ | not started (next) |
 | 12 selection harness, random, medoid-of-8 | ✓ | not started |
 | 13 cost projection | ✓ | A40 sampler timings in §5; full projection after step 8a |
-| Verifier (Design A) | ✗ not written | spec in `docs/DIVER.md` |
+| Verifier (Design A) | ✓ train/eval code, tested (synthetic + 1 real Mac episode) | waits for labeled data; open decisions in `docs/VERIFIER_DECISIONS.md` |
 
 ## 1. Environment and versions
 - Dev box: Apple M5, 32 GB unified memory, macOS 26.5, PyTorch MPS. **No CUDA.**

@@ -34,7 +34,7 @@ robometer:
   repo_id: lerobot/Robometer-4B
   frame_budget: 8            # RobometerConfig.max_frames default; we uniformly subsample to this
   batch_size: 2
-  success_threshold: 0.5
+  success_threshold: 0.5     # [D][T] z_hat = 1[Robometer success prob >= this] (y_video)
   check_episodes: 50
   check_min_failures: 20
 
@@ -47,8 +47,24 @@ train_data:
 
 targets:
   gamma: 0.99
-  diver_temp: 0.5
-  diver_clip: 2.5
+  diver_temp: 0.5            # [P][T] DiVeR beta; paper grid {0.1, 0.25, 0.5, 1.0, 2.0}
+  diver_clip: 2.5            # [P][T] DiVeR clip c, w in [1/c, c]; paper grid {1.5, 2, 2.5, 3, 5}
+
+verifier:                    # Design A (DiVeR). [P] paper value, [D] our decision (paper silent), [T] tunable on
+                             # VALIDATION only. Full list + how to decide: docs/VERIFIER_DECISIONS.md
+  input: exec_rep            # [P] action-expert rep: final layer, final denoising step, mean over action tokens
+  hidden: 64                 # [P][T] paper grid {64, 256, 512}
+  n_hidden_layers: 2         # [P] "two-layer MLP"; [D] both hidden layers 64 wide
+  dropout: 0.3               # [P][T]; [D] placed after every hidden activation
+  activation: relu           # [D] not stated in the paper
+  normalize_input: true      # [D] standardize x with train-split mean/std (not stated)
+  lr: 1.0e-3                 # [P][T] AdamW; paper grid {1e-2, 5e-3, 1e-3, 5e-4, 1e-4}
+  weight_decay: 1.0e-4       # [P]
+  batch_size: 512            # [P]
+  epochs: 30                 # [P][T] paper grid {10, 30, 50, 100}; we have ~7x their data per epoch
+  class_balanced: true       # [P] class-balanced minibatches (sampling with replacement)
+  loss_reduction: mean       # [D] mean of w*BCE over the batch ("normalized" = sum(w*BCE)/sum(w))
+  train_seeds: [0, 1, 2]     # [P] results averaged over 3 seeds
 
 bootstrap:
   n_resamples: 10000

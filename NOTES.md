@@ -128,3 +128,12 @@
   `collect_rollouts.py --summarize-only` once ~50 episodes exist (same episodes, resumable).
 - Labeling runs regardless of the Robometer check (14468857); if Robometer disagrees with the simulator,
   y_progress / y_video are dropped and y_outcome (simulator only) is unaffected.
+
+## 2026-11-22 — Week 3 code (Design A verifier)
+- `vlasel/verifier.py` (MLP + scorer), `scripts/train_verifier.py` (CPU, weighted BCE, class-balanced
+  sampling, val metrics per epoch), `scripts/eval_verifier.py` (selection harness), `carc/week3.sh` +
+  `carc/eval_verifiers.sbatch` (train 2x2x3 on a CPU node, eval each on one A40). Not submitted.
+- `config.yaml verifier:` holds the paper values; every entry tagged [P]/[D]/[T]. Open decisions, tuning
+  rules and the compute budget (~70 A40-h for the full Design A grid, over the 60 h cap): docs/VERIFIER_DECISIONS.md.
+- Tests: `tests/test_verifier.py` (planted signal: outcome val AUROC 0.94; scorer picks the planted
+  candidate) and one real Mac selection episode with the verifier scorer (task 5, success, 36 decisions).
