@@ -120,3 +120,11 @@
 - Milestone claims checked: 83.5 -> 89.3 (pi0, N = 1 vs N = 32) ✓; 19/300 pi0.5 failures ✓; beta/c ✓;
   "outperforms MG-Select and TACO" holds in 7 of 8 LIBERO-Long cells (TACO 84.2 vs 84.0 at pi0 N = 4).
 - They also test Robometer as a zero-shot test-time verifier: 50.1 vs DiVeR 54.7 (RoboCasa pi0.5), 700x slower.
+
+## 2026-11-22 — Week 2 queued (`carc/week2.sh`)
+- Chain: fixup 14468850 (train states 3-9) -> collect 14469815 (8 A40 x 4 procs, 2,000 eps, K=32)
+  -> label 14469816 (4 A40 x 2 procs, Robometer) -> targets 14469817 (CPU: derive_targets + make_splits).
+- No separate estimate job (it would add a queue wait); step 8a's disk/time estimate comes from
+  `collect_rollouts.py --summarize-only` once ~50 episodes exist (same episodes, resumable).
+- Labeling runs regardless of the Robometer check (14468857); if Robometer disagrees with the simulator,
+  y_progress / y_video are dropped and y_outcome (simulator only) is unaffected.
