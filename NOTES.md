@@ -153,3 +153,16 @@
   `repro_ok` instead of asserting. Only the generator uses it; eval is unchanged.
 - carc/shards.sbatch now exits non-zero if any shard fails, so crashes show as FAILED in sacct.
 - Queued medoid16 15082332 and random16 15082333 (K = 16, seed 0) from my account.
+- Ran the Week 2 chain for the team from my account with the fixed generator: trainstates 15082402 (A40) ->
+  collect 15082403 -> label 15082404 -> targets 15082405. week2.sh now uses afterok between steps. Saddy to
+  cancel her chain (15080376-79) to avoid a duplicate ~8 A40-h collection.
+- Catch-ups: REPORT refreshed with full headroom (gap +31.8 [23.8, 40.0]) and h sweep (39.0 / 36.0 / 40.0 at
+  h = 10 / 5 / 1); first-of-8 vs plain on 100 paired: +3.0 [-6, 12], p = 0.70. Robometer check written up:
+  success AUROC 0.987, 0 FN / 4 FP; failures peak at a median 47% of the episode, so progress-peak relabels
+  45% of failure decisions. Check ran on eval-state rollouts -> descriptive only; y_video threshold stays 0.5.
+- Team decision (2026-11-28): keep both Week 2 chains (mine 15082402-05, Saddy's 15080376-79). Cost: ~13 extra
+  A40-h of the 60 h cap (running total if both finish: ~8 used + ~26 for two chains = ~34 before Week 3 evals).
+  Same config -> same init states and noise seeds, so the second copy is a near-duplicate, not new data.
+- Our scratch has no baseline_h10 (Chinmay's 34.0% run is in his unreadable scratch), so the paired comparisons
+  had nothing to pair with. Reran it from my account: baseline 15082730 (array 0-3, ~1.4 A40-h). Small GPU
+  nondeterminism means it may differ slightly from 34.0%; pairing is by state and noise seed, so still valid.

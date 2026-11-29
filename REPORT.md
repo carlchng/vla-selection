@@ -1,23 +1,23 @@
 # REPORT — shared infrastructure up to the verifier/critic fork
 
-**Status (2026-11-22).** All 13 steps are implemented and tested end to end at tiny scale on the Mac
-(`tests/mac_smoke.sh`). Real runs are on USC CARC (Discovery, A40 GPUs; `carc/RUNBOOK.md`). Phase 1 is
-done except the Robometer check (running) and **the gate passes**. **[mac-test]** marks code-path checks
-on a handful of episodes, not results. Numbers marked *partial* come from 94% of the planned episodes: one
-shard per job was lost to a temp-file race (§12.9) and is being re-run (fixup job 14468850).
+**Status (2026-11-28).** All 13 steps are implemented and tested end to end at tiny scale on the Mac
+(`tests/mac_smoke.sh`). Real runs are on USC CARC (Discovery, A40 GPUs; `carc/RUNBOOK.md`). **Phase 1 is
+done and the gate passes**, all numbers now on the full planned episode counts (the shards lost to the
+temp-file race, §12.9, were re-run by fixup job 14468850). **[mac-test]** marks code-path checks on a
+handful of episodes, not results. Week 2 (training states 3–9 → collection → labels → targets) is queued.
 
 | Step | Code | Real result |
 |---|---|---|
 | 1 environment + smoke video | ✓ | ✓ A40, 1 episode in 60 s |
-| 2 h sweep | ✓ | ✓ *partial* (94/100 per h): h = 10 confirmed (§3) |
+| 2 h sweep | ✓ | ✓ 100 per h: h = 10 confirmed (§3) |
 | 3 baseline 500 eps | ✓ | ✓ 34.0% [30.4, 37.6] (Chinmay's run, §4) |
 | 4 sample_candidates + checks | ✓ | ✓ A40 timings, first-of-8 matches plain (§5) |
-| 5 headroom + criticality | ✓ | ✓ *partial* (47/50 states): gap +30.6 pts (§6) |
-| 6 Robometer check | ✓ | running (job 14468857, on `hsweep_h10` videos) |
-| GATE | — | **passes**: gap 30.6 ≥ 5 and baseline 34.0% in 15–90% |
-| 7 training init states | ✓ | tasks 0–2 done; 3–9 in the fixup job (§12.10) |
-| 8–11 rollouts, labels, targets, splits | ✓ | not started (next) |
-| 12 selection harness, random, medoid-of-8 | ✓ | not started |
+| 5 headroom + criticality | ✓ | ✓ 50 states: gap +31.8 pts (§6) |
+| 6 Robometer check | ✓ | ✓ success AUROC 0.987, final-progress AUROC 0.98 (§7) |
+| GATE | — | **passes**: gap 31.8 ≥ 5 and baseline 34.0% in 15–90% |
+| 7 training init states | ✓ | tasks 0–2 done; 3–9 queued after a LIBERO bug fix (§12.10) |
+| 8–11 rollouts, labels, targets, splits | ✓ | queued (Week 2 chain) |
+| 12 selection harness, random, medoid | ✓ | medoid and random at K = 16 queued |
 | 13 cost projection | ✓ | A40 sampler timings in §5; full projection after step 8a |
 | Verifier (Design A) | ✓ train/eval code, tested (synthetic + 1 real Mac episode) | waits for labeled data; open decisions in `docs/VERIFIER_DECISIONS.md` |
 
@@ -45,18 +45,19 @@ Candidate k's noise therefore does not depend on K. First-of-K reproduces the K=
 K=8 pool is a prefix of the K=16 pool.
 
 ## 3. h sweep and choice — h = 10 confirmed
-`scripts/h_sweep.py`, plain policy, standard states eval0–9 of every task (*partial*: 94 of 100 per h).
+`scripts/h_sweep.py`, plain policy, standard states eval0–9 of every task (100 episodes per h).
 
 | h | success | 95% CI | decisions/episode | wall s/episode (A40, 4 procs/GPU) |
 |---|---|---|---|---|
-| 1 | 41.5% | [35.1, 48.9] | 418.5 | 242 |
-| 5 | 35.1% | [27.7, 43.6] | 87.5 | 61 |
-| 10 | 40.4% | [31.9, 47.9] | 41.7 | 36 |
+| 1 | 40.0% | [33.0, 47.0] | 421.9 | 241 |
+| 5 | 36.0% | [28.0, 44.0] | 87.6 | 60 |
+| 10 | 39.0% | [31.0, 47.0] | 42.1 | 36 |
 
-The rule (largest h within 5 points of the best) picks **h = 10** (1.1 points below h = 1). h = 10 had been
+The rule (largest h within 5 points of the best) picks **h = 10** (1.0 point below h = 1). (The partial
+94-episode numbers were 41.5 / 35.1 / 40.4.) h = 10 had been
 fixed in advance for the preliminary runs (§12.8); the sweep confirms it. The decision counts also confirm
 the queue-length fix (§12.2): under that bug every h would show about 400+ decisions. These first 10
-states look easier than average: h = 10 scores 40.4% here vs 34.0% on all 500 states (§4).
+states look easier than average: h = 10 scores 39.0% here vs 34.0% on all 500 states (§4).
 
 ## 4. Baseline — 34.0% [30.4, 37.6]
 `scripts/baseline.py` at h = 10, 500 standard episodes, stratified 95% bootstrap CIs (10,000 resamples). Run
@@ -97,28 +98,44 @@ MPS timings, seconds per decision:
   kernels are not bit-identical across batch sizes, unlike MPS). 32/32 distinct chunks.
 - Seconds per decision: K=1 0.58, K=8 0.59, K=32 0.58 (naive K-batch: 0.63 at 8, 0.84 at 32). **On an A40
   the number of candidates is essentially free up to 32**; the 10 denoising steps are launch-bound.
-- **First-of-8 vs plain policy**, 94 paired episodes (eval0–9): 41.5% vs 40.4%, +1.1 pts [−8.5, 11.7],
-  McNemar p = 1.0. Selection with the trivial scorer reproduces the policy.
+- **First-of-8 vs plain policy**, 100 paired episodes (eval0–9): 42.0% vs 39.0%, +3.0 pts [−6.0, 12.0];
+  15 fixed, 12 broken, McNemar p = 0.70. Selection with the trivial scorer matches the policy within noise
+  (per-task swings of ±20–40 pts on 10 episodes each are GPU-nondeterminism noise, §12.11).
 
 ## 6. Headroom and criticality — gate passes
-`scripts/headroom.py`: 8 attempts on 5 standard states per task (reduced from 10, §12.8; *partial*: 47 of 50
-states). Attempt 0 draws K=32 candidates at every decision to log u.
+`scripts/headroom.py`: 8 attempts on 5 standard states per task (reduced from 10, §12.8; all 50 states).
+Attempt 0 draws K=32 candidates at every decision to log u.
 
-- **pass@1 39.6%, pass@8 70.2%, gap +30.6 pts [22.6, 39.1].** Gate (a) needs ≥ 5.
-- Per task pass@1 → pass@8: t0 5→40, t1 30→80, t2 72→100, t3 75→100, t4 2.5→20, t5 97→100, t6 50→80,
-  t7 10→40, t8 31→75, t9 40→80. The hard tasks (0, 4, 7) have real headroom.
-- **Criticality u** (1,923 decisions, `runs/carc/headroom_criticality.png`): median 0.015, 5–95% 0.009–0.034.
-  80% of its variance is within episodes (within-episode CV 0.38), so DiVeR's weights will not be near
-  uniform. u rises over the episode (0.011 → 0.023 by time decile) and is higher in failures (0.0186) than
-  successes (0.0155).
+- **pass@1 40.3%, pass@8 72.0%, gap +31.8 pts [23.8, 40.0].** Gate (a) needs ≥ 5. (Partial, 47 states:
+  39.6 / 70.2 / +30.6.)
+- Per task pass@1 → pass@8: t0 5→40, t1 30→80, t2 67.5→100, t3 75→100, t4 2.5→20, t5 90→100, t6 50→80,
+  t7 10→40, t8 32.5→80, t9 40→80. The hard tasks (0, 4, 7) have real headroom.
+- **Criticality u** (2,021 decisions, `runs/carc/headroom_criticality.png`, figure from the 47-state run):
+  median 0.015, 5–95% 0.009–0.034. 80% of its variance is within episodes (within-episode CV 0.38), so
+  DiVeR's weights will not be near uniform. u rises over the episode (0.011 → 0.023 by time decile) and is
+  higher in failures (0.0184) than successes (0.0155).
 
-## 7. Robometer agreement — running (job 14468857)
+## 7. Robometer agreement — Robometer tracks success well
 `scripts/robometer_check.py` labels 50 plain-policy rollouts (≥ 20 failures). The real run uses the h = 10
 h-sweep episodes (`--run hsweep_h10`), which have videos, instead of the baseline. At each chunk boundary it
 queries the video truncated there, uniformly subsampled to 8 frames (first and last frame kept). It reports
 AUROC and accuracy of final progress and of the success prediction against simulator success, seconds per
 query, and plots of 3 successes and 3 failures with the progress peak marked
 (`runs/robometer_check/progress_examples.png`).
+**A40 result (job 14468857; 50 `hsweep_h10` episodes, 30 successes, 20 failures; 8 frames/query):**
+- **Success prediction** (s_final ≥ 0.5): AUROC 0.987, accuracy 92%, 0 false negatives, 4 false positives
+  (t2_eval3 0.58, t3_eval3 0.89, t5_eval7 0.85, t9_eval1 0.58: failures that look nearly done; worth
+  watching the videos).
+- **Final progress:** AUROC 0.98; mean 0.91 on successes vs 0.48 on failures; accuracy at 0.5 is 80%.
+- **Max progress over the episode:** AUROC 0.88; failures peak at a median 0.78.
+- **Where failures peak:** median 47% of the way through (quartiles 24–64%, range 12–87%); none peaks in the
+  last chunk. So progress-peak labels mark **45% of failure decision points positive** (464 / 1,040),
+  where outcome labels mark none. That passes Design A's second pre-check (the labels differ enough to
+  matter); whether those extra positives are signal or noise is what the label comparison will test.
+- **Cost:** 0.22 s per query on an A40 (vs 2.3 s on MPS); the 50-episode check took 9 min.
+- These are evaluation-state rollouts, so this check is descriptive only: nothing (including the y_video
+  threshold) is tuned on it (`docs/VERIFIER_DECISIONS.md`).
+
 [mac-test], 4 episodes:
 - success prediction 4/4 correct;
 - final progress 3/4 correct at 0.5 (one failure scored 0.74);
@@ -191,7 +208,7 @@ Shared phases at Mac speed, about 130 hours in total:
 | headroom | ≈ 7 |
 | Robometer check | ≈ 1.2 |
 | 2,000 K=32 rollouts | ≈ 59 |
-| Robometer labeling (2.3 s/query × ~37 queries/episode) | ≈ 47 |
+| Robometer labeling (2.3 s/query × ~37 queries/episode; **A40: 0.22 s/query → ≈ 4.5 GPU-h**) | ≈ 47 |
 | random + medoid evals | ≈ 7 |
 
 That total exceeds the brief's 60-hour cap. On a 24 GB CUDA GPU, with 3–4 shards per GPU to overlap CPU
@@ -203,8 +220,9 @@ about 61 Mac hours per branch at K ≤ 16.
 ~0.58 s per decision for any K ≤ 32 (§5). The Mac table above overstates GPU cost by a large factor; rerun
 `cost_projection.py` after step 8a.
 
-**Compute used so far (CARC, from `sacct`):** about 7 A40-hours (headroom 4 × ~0.3 h, h sweep 4 × ~0.6 h,
-verify 0.9 h, smoke and train states ~0.2 h), plus Chinmay's baseline (not counted here).
+**Compute used so far (CARC, from `sacct`):** about 8 A40-hours (headroom 4 × ~0.3 h, h sweep 4 × ~0.6 h,
+verify 0.9 h, fixup 0.55 h, Robometer check 0.15 h, smoke and train states ~0.2 h), plus Chinmay's
+baseline (not counted here).
 
 ## 12. Surprises and deviations
 1. **No GPU** (above). Nothing in the brief was run at full scale; the gate is unevaluated.
@@ -239,7 +257,7 @@ verify 0.9 h, smoke and train states ~0.2 h), plus Chinmay's baseline (not count
    - The baseline ran in full (500 episodes).
 9. **Temp-file race between shards (fixed 2026-11-22).** All shards of a job wrote `run_config.json` through
    the same `.tmp` name; one shard per job crashed at start (headroom 11/16, h sweep 14/16). Temp names now
-   include the PID; the missing shards are being re-run. Results marked *partial* lack those episodes.
+   include the PID; the missing shards were re-run (fixup job 14468850) and all results now include them.
 10. **CPU nodes cannot build LIBERO envs.** CARC `main` nodes have no GPU for EGL and no OSMesa, so
    `gen_train_states.py` runs on an A40. Its reproducibility check failed at task 3 (max |diff| 0.0172,
    about one layout spacing). Cause, found with `scripts/diag_state_repro.py`: LIBERO appends a duplicate
@@ -291,11 +309,14 @@ it and where they come from:
 
 **Fork status (2026-11-22).** The milestone report chose **Design A** (reproduce DiVeR on SmolVLA, then
 Robometer labels), with Design B as fallback. Its two pre-checks: u varies within episodes (✓, 80% of
-variance, §6); progress labels change enough decision points (pending step 10). The DiVeR paper's
+variance, §6); progress labels change enough decision points (✓ on the Robometer-check sample: 45% of
+failure decision points, §7; to be re-measured on the training rollouts in step 10). The DiVeR paper's
 details are in `docs/DIVER.md`. Our sampler, representation (final layer, final denoising step, mean over
 action tokens), u, weights and executed-chunk logging already match the paper; the trainer itself is not
-written yet. The paper evaluates N ∈ {4, 8, 16, 32} (default 16), so `config.yaml` now includes K = 32.
+now written and tested (`scripts/train_verifier.py`, `docs/VERIFIER_DECISIONS.md`). The paper evaluates
+N ∈ {4, 8, 16, 32} (default 16), so `config.yaml` now includes K = 32.
 
-**Next actions:** finish the fixup job and the Robometer check; generate the training states (tasks 3–9);
-collect the 2,000 K=32 rollouts (step 8, estimate first); label, derive targets, split; write the DiVeR
-trainer and scorer per `docs/DIVER.md`.
+**Next actions:** the queued Week 2 chain (training states 3–9 → 2,000 K=32 rollouts → labels → targets and
+splits; disk/time estimate after ~50 episodes); medoid and random at K = 16 (queued); team decisions in
+`docs/VERIFIER_DECISIONS.md` §4–5 (compute budget, primary comparison, fallback trigger); then
+`carc/week3.sh`.

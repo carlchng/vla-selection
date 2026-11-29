@@ -49,7 +49,7 @@ then freeze those values for *all* variants so the label comparison stays contro
 | `verifier.dropout` | 0.3 | — | overfitting |
 | `targets.diver_temp` (beta) | 0.5 | {0.1, 0.25, 0.5, 1, 2} | only as an ablation; changes the method |
 | `targets.diver_clip` (c) | 2.5 | {1.5, 2, 2.5, 3, 5} | only as an ablation |
-| `robometer.success_threshold` | 0.5 | — | y_video only; pick from the Robometer check (step 6), before training |
+| `robometer.success_threshold` | 0.5 | — | y_video only. Keep 0.5: the Robometer check (AUROC 0.987, 0 FN / 4 FP at 0.5) ran on evaluation-state rollouts, so it must not be used to tune this. If changed, choose it on the training rollouts' validation split (true z is known there), before training |
 
 ## 4. Experiment-design decisions (team)
 1. **Primary comparison (decide before seeing eval results).** Suggested: `progress` vs `outcome` labels under
