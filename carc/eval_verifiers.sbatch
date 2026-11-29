@@ -1,6 +1,8 @@
 #!/bin/bash
 # One array task = one verifier evaluated on the 500 standard episodes on one A40 (PROCS processes).
 #   VERIFIERS="a b c" K=16 sbatch --array=0-2 carc/eval_verifiers.sbatch
+# TAG=_l40s (optional) suffixes the run dir and logs, e.g. for a copy on other hardware:
+#   VERIFIERS="..." TAG=_l40s sbatch --gres=gpu:l40s:1 --job-name=evalver_l40s --array=... carc/eval_verifiers.sbatch
 #SBATCH --job-name=evalver
 #SBATCH --account=biyik_2018
 #SBATCH --partition=gpu
@@ -16,10 +18,18 @@ read -ra V <<< "$VERIFIERS"
 NAME=${V[$SLURM_ARRAY_TASK_ID]}
 PROCS=${PROCS:-4}
 K=${K:-16}
-echo "verifier=$NAME K=$K procs=$PROCS node=$(hostname)"
+TAG=${TAG:-}
+echo "verifier=$NAME K=$K procs=$PROCS node=$(hostname) gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader)"
+if [ ! -f "runs/verifiers/$NAME/model.pt" ]; then echo "missing runs/verifiers/$NAME/model.pt (training failed?)"; exit 1; fi
+PIDS=()
 for j in $(seq 0 $((PROCS - 1))); do
-  python scripts/eval_verifier.py --verifier "$NAME" --K "$K" --shard "$j/$PROCS" \
-    > "logs/evalver_${NAME}_K${K}_shard${j}.log" 2>&1 &
+  python scripts/eval_verifier.py --verifier "$NAME" --K "$K" --tag "$TAG" --shard "$j/$PROCS" \
+    > "logs/evalver_${NAME}_K${K}${TAG}_shard${j}.log" 2>&1 &
+  PIDS+=($!)
 done
-wait
-python scripts/eval_verifier.py --verifier "$NAME" --K "$K" --summarize-only
+# Fail the array task if any shard fails (otherwise a crash shows as COMPLETED in sacct).
+FAILED=0
+for pid in "${PIDS[@]}"; do wait "$pid" || FAILED=$((FAILED + 1)); done
+echo "failed shards: $FAILED/$PROCS"
+python scripts/eval_verifier.py --verifier "$NAME" --K "$K" --tag "$TAG" --summarize-only
+[ "$FAILED" -eq 0 ]

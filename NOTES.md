@@ -166,3 +166,13 @@
 - Our scratch has no baseline_h10 (Chinmay's 34.0% run is in his unreadable scratch), so the paired comparisons
   had nothing to pair with. Reran it from my account: baseline 15082730 (array 0-3, ~1.4 A40-h). Small GPU
   nondeterminism means it may differ slightly from 34.0%; pairing is by state and noise seed, so still valid.
+- 2026-11-29: the 60 GPU-h budget in the brief is a soft guideline, not a hard cap (team). Week 3+ is queued in
+  priority order (core 2x2x3 at K=16 → video → K sweep → data-size sweep) instead of cut.
+- 2026-11-29: A40 queue is long (24 running, 150 pending; no start estimate). Team choice: eval jobs stay on A40;
+  data jobs may use other GPUs. Updated pending jobs in place (scontrol): trainstates 15082402 and collect
+  15082403 -> any of a40|l40s|v100; label 15082404 -> a40|l40s. week2.sh does the same for future runs.
+  shards.sbatch logs the GPU name per array task, so the hardware used is recorded.
+- 2026-11-29: queued Week 3: trainver 15092878 (CPU, after targets 15082405) -> evalver 15092879 (12 verifiers, A40,
+  headline pair first). Hedge against the A40 queue: full L40S copy of every eval, tagged _l40s (separate run
+  dirs): baseline_l40s 15092881, medoid16_l40s 15092882, random16_l40s 15092883, evalver_l40s 15092884.
+  Compare only within one hardware set (A40 runs with A40 runs, _l40s with _l40s). trainstates 15082402 started.

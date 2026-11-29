@@ -80,5 +80,7 @@ the h = 10 runs). Training is CPU-only and negligible.
 | **Total** | ~50 | **~70** |
 
 Plus collection (≈ 2,000 × 60 s / 4 procs ≈ 8 A40-h) and Robometer labeling (to be measured by the
-Robometer check). The brief's cap is 60 GPU-hours, so something must be cut. Suggested order of cuts:
-data-size sweep → K sweep down to {8, 32} → video-only to 1 seed.
+Robometer check). The brief's 60 GPU-hour figure is **a soft guideline, not a hard cap** (team, 2026-11-29),
+so nothing has to be cut. Queue in priority order so the core result lands first: core 2x2 x 3 seeds at
+K = 16 → video-only → K sweep (+ random/medoid at those K) → data-size sweep. If time or fairshare gets
+tight, cut from the end of that list.

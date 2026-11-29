@@ -5,11 +5,14 @@
 # Each step starts only if the previous one succeeded (shards.sbatch fails if any shard fails). Every step is
 # resumable: if a job dies or times out, rerun this script and finished episodes are skipped.
 # Disk/time estimate (step 8a) after the first ~50 episodes:  python scripts/collect_rollouts.py --summarize-only
+# GPU types: evaluation jobs stay on A40 (all compared methods on the same hardware). Data jobs accept other
+# types to skip the A40 queue: collection A40/L40S/V100 (SmolVLA needs a few GB); Robometer labeling A40/L40S
+# (bf16 is slow on V100/P100).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEP=${1:+--dependency=afterok:$1}
-C=$(sbatch --parsable $DEP --array=0-7 --time=12:00:00 --job-name=collect carc/shards.sbatch scripts/collect_rollouts.py)
-L=$(PROCS=2 sbatch --parsable --dependency=afterok:$C --array=0-3 --time=12:00:00 --job-name=label \
+C=$(sbatch --parsable $DEP --gres=gpu:1 --constraint="a40|l40s|v100" --array=0-7 --time=12:00:00 --job-name=collect carc/shards.sbatch scripts/collect_rollouts.py)
+L=$(PROCS=2 sbatch --parsable --dependency=afterok:$C --gres=gpu:1 --constraint="a40|l40s" --array=0-3 --time=12:00:00 --job-name=label \
     carc/shards.sbatch scripts/label_robometer.py)
 T=$(sbatch --parsable --dependency=afterok:$L --job-name=targets --account=biyik_2018 --partition=main \
     --cpus-per-task=4 --mem=32G --time=01:00:00 --output=logs/%x-%j.out \
