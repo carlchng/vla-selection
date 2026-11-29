@@ -137,3 +137,19 @@
   rules and the compute budget (~70 A40-h for the full Design A grid, over the 60 h cap): docs/VERIFIER_DECISIONS.md.
 - Tests: `tests/test_verifier.py` (planted signal: outcome val AUROC 0.94; scorer picks the planted
   candidate) and one real Mac selection episode with the verifier scorer (task 5, success, 36 decisions).
+
+## 2026-11-28 — collection crash; LIBERO train-state bug
+- My Week 2 chain (collect 14469815 → label 14469816 → targets 14469817) did nothing: all 32 collect shards
+  died in ~20 s with FileNotFoundError runs/train_states/task3.npz; sacct still said COMPLETED because
+  shards.sbatch exited 0. Label processed 0 episodes, targets failed. The fixup job's gen_train_states had
+  stopped at task 3: re-seeded state differs by 0.0172 (2nd failure of this step -> stopped and reported).
+- Saddy (khakimov) queued their own trainstates → collect → label → targets chain (15080376–15080379).
+- Diagnosis (`scripts/diag_state_repro.py`, on the Mac): same seed back-to-back gives different layouts; the
+  RNG trace diverges at the OpenCloseSampler, drawn 3 then 4 times. LIBERO's _setup_placement_initializer
+  appends to object_property_initializers on every hard reset and never clears it (counts 3, 4, 5, 6 ...).
+  Tasks 3, 8, 9 only (drawer/stove/cabinet); 0–2 and 4–7 have no such sampler.
+- Fix: `vlasel.common.seeded_placement_reset` clears the list, then seeds and resets (one sampler per reset).
+  Verified: max |diff| 0 back-to-back and after 30 resets on tasks 3, 8, 9. Repro check now records
+  `repro_ok` instead of asserting. Only the generator uses it; eval is unchanged.
+- carc/shards.sbatch now exits non-zero if any shard fails, so crashes show as FAILED in sacct.
+- Queued medoid16 15082332 and random16 15082333 (K = 16, seed 0) from my account.

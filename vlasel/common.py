@@ -165,6 +165,22 @@ def reset_env(env, init_state: np.ndarray, seed: int):
     return obs
 
 
+def seeded_placement_reset(E, seed: int) -> None:
+    """Hard-reset a LIBERO env so its object layout is a function of `seed` alone (train-state generation only).
+
+    LIBERO bug: every hard reset re-runs _setup_placement_initializer, which *appends* one OpenClose/TurnOnOff
+    sampler per articulated init condition to object_property_initializers without clearing it. All copies
+    sample the same joint and range (the last wins, so the layout distribution is unchanged), but the number of
+    RNG draws grows with each reset, so the same seed gives a different layout depending on how many resets
+    came before. Affects LIBERO-10 tasks 3, 8, 9 (drawer / stove / cabinet). Clearing the list first leaves
+    exactly the copy this reset adds. Not used by the evaluation path (the standard protocol is untouched;
+    there the saved init state overwrites the articulated joints anyway).
+    """
+    getattr(E, "env", E).object_property_initializers.clear()
+    E.seed(seed)
+    E.reset()
+
+
 # ----------------------------------------------------------------------------- policy
 class PolicyBundle:
     """SmolVLA + its LeRobot pre/post processors. Weights are frozen and never written."""

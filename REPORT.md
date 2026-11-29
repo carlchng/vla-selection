@@ -128,7 +128,8 @@ query, and plots of 3 successes and 3 failures with the progress peak marked
 ## 8. Data format and disk use (step 8)
 Training rollouts start from generated init states. LIBERO's own placement sampler is seeded with
 1,000,000 + 10,000·task + j. The states use the same 123-d MuJoCo format as the standard files and reproduce
-exactly from their seed. Checks: zero exact overlaps with the 500 evaluation states, nearest-neighbour
+exactly from their seed (after working around a LIBERO bug that made tasks 3, 8 and 9 depend on reset
+history; deviation 10). Checks: zero exact overlaps with the 500 evaluation states, nearest-neighbour
 distance on the same scale as eval-to-eval spacing, no duplicates, and states that already satisfy the goal
 are rejected.
 
@@ -240,9 +241,14 @@ verify 0.9 h, smoke and train states ~0.2 h), plus Chinmay's baseline (not count
    the same `.tmp` name; one shard per job crashed at start (headroom 11/16, h sweep 14/16). Temp names now
    include the PID; the missing shards are being re-run. Results marked *partial* lack those episodes.
 10. **CPU nodes cannot build LIBERO envs.** CARC `main` nodes have no GPU for EGL and no OSMesa, so
-   `gen_train_states.py` runs on an A40. Its bit-exact reproducibility assert also failed at task 3 after
-   200 resets; it now records the max difference and fails only above 1e-3 (the saved states, not the
-   seeds, are what training uses).
+   `gen_train_states.py` runs on an A40. Its reproducibility check failed at task 3 (max |diff| 0.0172,
+   about one layout spacing). Cause, found with `scripts/diag_state_repro.py`: LIBERO appends a duplicate
+   OpenClose/TurnOnOff sampler on every hard reset and never clears the list, so the number of RNG draws
+   grows with each reset and a seed alone does not fix the layout. All copies sample the same range (last
+   wins), so the layout distribution is unchanged. Affects tasks 3, 8, 9 only. Fix:
+   `seeded_placement_reset` clears the list before each reset (generation only; the eval path is
+   untouched); re-seeding is then exact (0 difference) on all three tasks. The check is now recorded
+   (`repro_ok`) rather than fatal. Tasks 0–2 were unaffected and are not regenerated.
 11. **GPU non-determinism.** On the A40, candidate 0 of K=8 differs from K=1 by up to 0.005 (exact on MPS).
    This does not affect pairing, which is by initial state and noise seed.
 
