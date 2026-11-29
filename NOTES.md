@@ -176,3 +176,21 @@
   headline pair first). Hedge against the A40 queue: full L40S copy of every eval, tagged _l40s (separate run
   dirs): baseline_l40s 15092881, medoid16_l40s 15092882, random16_l40s 15092883, evalver_l40s 15092884.
   Compare only within one hardware set (A40 runs with A40 runs, _l40s with _l40s). trainstates 15082402 started.
+
+## 2026-11-29 — Design B critic (fallback if DiVeR does not beat the baseline)
+- Proposal critic, file for file like Design A: `vlasel/critic.py`, `scripts/train_critic.py`,
+  `scripts/eval_critic.py`, `carc/designb.sh` + `carc/eval_critics.sbatch`, `tests/test_critic.py`.
+- x = [vlm_feat (960), state (8), executed actions (h x 7 = 70)] = 1038-d, standardized; y = G_sparse, G_dense or
+  G_dense_outcome from dataset.npz; MSE, every row weighted equally, uniform sampling. Network, optimizer, epochs
+  and checkpoint rule copy `verifier:` (config `critic:`, all [D]), so A and B differ in input, objective and labels
+  only. Val metrics: MSE (and the MSE of predicting the train mean), Spearman with the target, AUROC vs success.
+- At test time the K candidates share vlm_feat and state, so only their first h actions move the score. The
+  scorer needs the robot state, which Candidates did not carry: `Candidates.state` (default None) is now set in
+  the rollout loop. Nothing else reads it; Design A and the training-free scorers are unchanged.
+- `bash carc/designb.sh <targets_job_id>` trains sparse/dense/dense_outcome x seeds 0-2 on a CPU node.
+  `EVAL=1` also evaluates the three seed-0 critics at K = 16 on A40s (run names sel_crit_<name>_K16_s0_h10, pair
+  with baseline_h10 and medoid16/random16). Train-only by default: evals cost A40 time and are only needed if
+  Design A falls short.
+- tests/test_critic.py (150 synthetic episodes, signal planted in successful episodes' actions, VLM features and
+  state pure noise): val AUROC vs success 0.952 / 0.937 / 0.955 (sparse / dense / dense_outcome), val MSE below
+  predicting the mean for all three, each scorer picks the planted candidate. Not yet run in the simulator.

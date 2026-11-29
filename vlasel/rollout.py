@@ -107,6 +107,7 @@ def run_episode(
             with tpol:
                 batch = bundle.obs_to_batch(obs, task)
                 cands = sample_candidates(bundle, batch, K, noise=make_noise(bundle, K, d_seed))
+                cands.state = robot_state(obs)  # shared by all K candidates; part of the critic's input
                 scores = np.asarray(scorer(cands, np.random.default_rng(d_seed)), dtype=np.float64)
             idx = int(np.argmax(scores))
             if log_decisions:

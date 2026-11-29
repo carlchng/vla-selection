@@ -19,6 +19,7 @@ vlasel/runner.py       resumable/shardable episode sets -> runs/<run>/{episodes,
 vlasel/robometer.py    offline Robometer-4B labeling at chunk boundaries
 vlasel/stats.py        bootstrap CIs, paired comparison
 vlasel/verifier.py     DiVeR-style MLP verifier, its scorer for the selection harness
+vlasel/critic.py       Design B fallback: proposal critic (return regression), its scorer for the selection harness
 scripts/               one script per step (below)
 tests/mac_smoke.sh     tiny end-to-end run of every step (code-path check only)
 carc/                  CARC (USC Discovery) env, setup, smoke and sharded Slurm scripts + RUNBOOK.md

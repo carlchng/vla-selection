@@ -66,6 +66,18 @@ verifier:                    # Design A (DiVeR). [P] paper value, [D] our decisi
   loss_reduction: mean       # [D] mean of w*BCE over the batch ("normalized" = sum(w*BCE)/sum(w))
   train_seeds: [0, 1, 2]     # [P] results averaged over 3 seeds
 
+critic:                      # Design B; same values as config.yaml
+  hidden: 64
+  n_hidden_layers: 2
+  dropout: 0.3
+  activation: relu
+  normalize_input: true
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_size: 512
+  epochs: 30
+  train_seeds: [0, 1, 2]
+
 bootstrap:
   n_resamples: 10000
   ci: 0.95

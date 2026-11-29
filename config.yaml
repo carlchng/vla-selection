@@ -66,6 +66,21 @@ verifier:                    # Design A (DiVeR). [P] paper value, [D] our decisi
   loss_reduction: mean       # [D] mean of w*BCE over the batch ("normalized" = sum(w*BCE)/sum(w))
   train_seeds: [0, 1, 2]     # [P] results averaged over 3 seeds
 
+critic:                      # Design B (proposal critic): return regression over [vlm_feat, state, executed actions].
+                             # The proposal fixes only input, objective and returns (targets.gamma); every value
+                             # below is [D] and copies `verifier:` so A and B differ in input, objective and labels
+                             # only. [T] = tunable on VALIDATION only.
+  hidden: 64                 # [D][T]
+  n_hidden_layers: 2         # [D]
+  dropout: 0.3               # [D][T]
+  activation: relu           # [D]
+  normalize_input: true      # [D] standardize x with train-split mean/std
+  lr: 1.0e-3                 # [D][T] AdamW
+  weight_decay: 1.0e-4       # [D]
+  batch_size: 512            # [D]
+  epochs: 30                 # [D][T]
+  train_seeds: [0, 1, 2]     # [D]
+
 bootstrap:
   n_resamples: 10000
   ci: 0.95

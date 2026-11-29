@@ -24,6 +24,7 @@ class Candidates:
     actions: np.ndarray  # (K, chunk, action_dim) env space (unnormalized)
     reps: np.ndarray  # (K, D_expert) float32: mean-pooled final-layer action-token hidden, last denoise step
     vlm_feat: np.ndarray  # (D_vlm,) float32: mean-pooled final-layer VLM prefix hidden (valid tokens)
+    state: np.ndarray | None = None  # (8,) robot state of the observation; set by the rollout loop (Design B critic)
     t_prefix: float = 0.0
     t_denoise: float = 0.0
     n_prefix_calls: int = 0
