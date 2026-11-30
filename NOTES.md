@@ -205,3 +205,12 @@
   our broken chain: label 15082404, targets 15082405, trainver 15092878, evalver 15092879, evalver_l40s 15092884.
   Next: she copies dataset.npz + splits.json to /project2/biyik_2018/vlasel_shared/train_rollouts/; we copy to
   runs/train_rollouts and submit training + evals without dependency. L40S baseline copies kept as a hedge.
+- 2026-11-29: queue is slow -> backfill-friendly resubmission (short tasks, 1h15 limits; L40S baseline copies cut to
+  1h15). Hedge data chain: collect 15106079 (16 tasks) -> label 15106080 (8) -> targets 15106081 (completeness
+  check). Week 3: trainver 15106110 (after targets) -> 12 eval jobs ev0..ev11 (4 short A40 tasks each, headline
+  pair first): 15106111-13, 15106120-27. If Saddy's data lands first: copy it in, cancel this chain, rerun
+  carc/week3.sh with no dependency.
+- 2026-11-29 ~17:20: Saddy's 2,000 episodes collected (label 1/4 done). Cancelled our backup chain (collect 15106079
+  had ~50 eps, label, targets, trainver 15106110, ev0-ev11) to save fairshare for the eval jobs. Plan: Saddy's
+  labels -> targets -> copy dataset.npz + splits.json to /project2/biyik_2018/vlasel_shared/train_rollouts/ ->
+  bash carc/week3.sh "" 16 (no dependency). Still queued: L40S baseline copies (hedge).
