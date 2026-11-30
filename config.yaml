@@ -54,7 +54,7 @@ verifier:                    # Design A (DiVeR). [P] paper value, [D] our decisi
                              # VALIDATION only. Full list + how to decide: docs/VERIFIER_DECISIONS.md
   input: exec_rep            # [P] action-expert rep: final layer, final denoising step, mean over action tokens
   hidden: 64                 # [P][T] paper grid {64, 256, 512}
-  n_hidden_layers: 2         # [P] "two-layer MLP"; [D] both hidden layers 64 wide
+  n_hidden_layers: 1         # [P] "two-layer MLP" = one hidden layer of 64 (paper ~66K params on 1024-d pi0 features)
   dropout: 0.3               # [P][T]; [D] placed after every hidden activation
   activation: relu           # [D] not stated in the paper
   normalize_input: true      # [D] standardize x with train-split mean/std (not stated)
@@ -71,7 +71,7 @@ critic:                      # Design B (proposal critic): return regression ove
                              # below is [D] and copies `verifier:` so A and B differ in input, objective and labels
                              # only. [T] = tunable on VALIDATION only.
   hidden: 64                 # [D][T]
-  n_hidden_layers: 2         # [D]
+  n_hidden_layers: 1         # [D] same as the verifier
   dropout: 0.3               # [D][T]
   activation: relu           # [D]
   normalize_input: true      # [D] standardize x with train-split mean/std
