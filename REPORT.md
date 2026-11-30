@@ -185,7 +185,23 @@ It reports:
 [mac-test], 2 episodes: in the one failed episode the progress peak came at about 2/3 of the episode,
 so y_progress ≠ y_outcome on 67% of its decision points.
 
-## 10. Medoid-of-8 vs baseline (paired) — [pending GPU]
+## 10. Training-free selection at K = 16 vs baseline (paired, A40)
+All runs: the 500 standard episodes, h = 10, noise seed 0 (same candidate noises for every method), A40.
+The plain-policy baseline was rerun from our account (job 15082730) to have per-episode records to pair
+with: **33.6%**, vs Chinmay's 34.0%; per task identical except task 8 (32 vs 36), i.e. GPU nondeterminism.
+
+| method (K = 16) | success | vs plain policy (paired) | fixes / breaks | McNemar p |
+|---|---|---|---|---|
+| plain policy | 33.6% | — | — | — |
+| random-of-16 | 34.6% | +1.0 [−3.4, +5.4] | 69 / 64 | 0.73 |
+| medoid-of-16 | 38.0% | **+4.4 [+0.0, +8.8]** | 76 / 54 | 0.065 |
+
+Medoid vs random: +3.4 [−1.2, +7.8], p = 0.17. Random-of-16 matches the policy, as it should (the executed
+chunk is still a policy sample). Medoid helps a little (borderline): picking the candidate closest to the
+others filters out outlier chunks. Biggest per-task medoid gains: task 1 +26, task 3 +10. This is the bar a
+learned verifier has to clear, not just the plain policy. Commands: `scripts/compare_runs.py`.
+
+### Harness check [mac-test]
 `run_selection_eval(scorer, K, seed)` lives in `scripts/selection_eval.py`, and `scripts/compare_runs.py`
 does the paired comparison. That script reports the paired difference with a task-stratified bootstrap CI,
 discordant counts, an exact McNemar test, and per-task deltas. [mac-test]: random-of-8 and medoid-of-8 each

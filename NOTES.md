@@ -194,3 +194,14 @@
 - tests/test_critic.py (150 synthetic episodes, signal planted in successful episodes' actions, VLM features and
   state pure noise): val AUROC vs success 0.952 / 0.937 / 0.955 (sparse / dense / dense_outcome), val MSE below
   predicting the mean for all three, each scorer picks the planted candidate. Not yet run in the simulator.
+
+## 2026-11-29 — K = 16 baselines; our collection failed on V100
+- 2026-11-29: A40 baselines done (500 each). Plain rerun 33.6% (Chinmay 34.0%). Random-of-16 34.6% (+1.0
+  [-3.4, 5.4], p 0.73). Medoid-of-16 38.0% (+4.4 [0.0, 8.8], p 0.065). REPORT §10.
+- Our collect 15082403 failed on V100: torch 2.15+cu132 has no sm_70 kernels (arch list sm_75..sm_120).
+  Allowed GPUs must be a40|l40s|a100 (L40S sm_89 runs the sm_86 kernels). Chain from label onward is stuck.
+  Collection's 2nd failure -> stopped and reported. Saddy's collect 15080377 finished; her label is running.
+- 2026-11-29: plan = use Saddy's Week 2 data (her collect done, label running) instead of re-collecting. Cancelled
+  our broken chain: label 15082404, targets 15082405, trainver 15092878, evalver 15092879, evalver_l40s 15092884.
+  Next: she copies dataset.npz + splits.json to /project2/biyik_2018/vlasel_shared/train_rollouts/; we copy to
+  runs/train_rollouts and submit training + evals without dependency. L40S baseline copies kept as a hedge.
