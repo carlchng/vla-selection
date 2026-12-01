@@ -1,0 +1,24 @@
+label,run,kind,scorer,K,seed,h,n,success,lo,hi,n_pairs,ref_success,run_success,diff,diff_lo,diff_hi,wins,losses,mcnemar_p
+Policy alone,baseline_h10,baseline,policy,1,0,10,500,33.6,30.0,37.2,,,,,,,,,
+Random-of-K (K=16),sel_random_K16_s0_h10,training-free,random,16,0,10,500,34.6,31.0,38.2,500,33.6,34.6,1.0,-3.4,5.4,69,64,0.7289
+Medoid-of-K (K=4),sel_medoid_K4_s0_h10,training-free,medoid,4,0,10,500,37.2,33.4,41.0,500,33.6,37.2,3.6,-1.0,8.2,81,63,0.1563
+Medoid-of-K (K=8),sel_medoid_K8_s0_h10,training-free,medoid,8,0,10,500,38.8,35.2,42.405,500,33.6,38.8,5.2,0.6,9.6,83,57,0.0342
+Medoid-of-K (K=16),sel_medoid_K16_s0_h10,training-free,medoid,16,0,10,500,38.0,34.2,41.8,500,33.6,38.0,4.4,0.0,8.8,76,54,0.0651
+crit_sparse_train_s0 (K=16),sel_crit_sparse_train_s0_K16_s0_h10,learned,crit_sparse_train_s0,16,0,10,500,37.0,33.0,41.0,500,33.6,37.0,3.4,-1.6,8.4,94,77,0.221
+ver_outcome_criticality_train_1000_s0 (K=16),sel_ver_outcome_criticality_train_1000_s0_K16_s0_h10,learned,ver_outcome_criticality_train_1000_s0,16,0,10,500,40.0,36.2,43.8,500,33.6,40.0,6.4,1.4,11.4,99,67,0.0159
+ver_outcome_criticality_train_500_s0 (K=16),sel_ver_outcome_criticality_train_500_s0_K16_s0_h10,learned,ver_outcome_criticality_train_500_s0,16,0,10,500,39.4,35.6,43.2,500,33.6,39.4,5.8,1.0,10.4,91,62,0.0233
+ver_outcome_criticality_train_s0 (K=4),sel_ver_outcome_criticality_train_s0_K4_s0_h10,learned,ver_outcome_criticality_train_s0,4,0,10,500,41.0,37.2,44.6,500,33.6,41.0,7.4,2.6,12.0,94,57,0.0033
+ver_outcome_criticality_train_s0 (K=8),sel_ver_outcome_criticality_train_s0_K8_s0_h10,learned,ver_outcome_criticality_train_s0,8,0,10,500,39.8,35.8,43.6,500,33.6,39.8,6.2,1.4,11.2,98,67,0.0192
+ver_outcome_criticality_train_s0 (K=16),sel_ver_outcome_criticality_train_s0_K16_s0_h10,learned,ver_outcome_criticality_train_s0,16,0,10,500,41.2,37.4,45.0,500,33.6,41.2,7.6,2.6,12.4,100,62,0.0035
+ver_outcome_criticality_train_s1 (K=16),sel_ver_outcome_criticality_train_s1_K16_s0_h10,learned,ver_outcome_criticality_train_s1,16,0,10,500,37.2,33.4,41.0,500,33.6,37.2,3.6,-1.2,8.6,88,70,0.176
+ver_outcome_criticality_train_s2 (K=16),sel_ver_outcome_criticality_train_s2_K16_s0_h10,learned,ver_outcome_criticality_train_s2,16,0,10,500,41.4,37.6,45.2,500,33.6,41.4,7.8,3.4,12.4,88,49,0.0011
+ver_outcome_uniform_train_s0 (K=16),sel_ver_outcome_uniform_train_s0_K16_s0_h10,learned,ver_outcome_uniform_train_s0,16,0,10,500,43.6,39.8,47.4,500,33.6,43.6,10.0,5.2,14.6,102,52,0.0001
+ver_outcome_uniform_train_s1 (K=16),sel_ver_outcome_uniform_train_s1_K16_s0_h10,learned,ver_outcome_uniform_train_s1,16,0,10,500,40.2,36.4,44.0,500,33.6,40.2,6.6,1.6,11.4,95,62,0.0104
+ver_outcome_uniform_train_s2 (K=16),sel_ver_outcome_uniform_train_s2_K16_s0_h10,learned,ver_outcome_uniform_train_s2,16,0,10,500,41.8,38.0,45.6,500,33.6,41.8,8.2,3.6,12.6,93,52,0.0008
+ver_progress_criticality_train_s0 (K=16),sel_ver_progress_criticality_train_s0_K16_s0_h10,learned,ver_progress_criticality_train_s0,16,0,10,500,38.2,34.4,42.0,500,33.6,38.2,4.6,-0.4,9.6,95,72,0.0884
+ver_progress_criticality_train_s1 (K=16),sel_ver_progress_criticality_train_s1_K16_s0_h10,learned,ver_progress_criticality_train_s1,16,0,10,500,37.2,33.6,41.0,500,33.6,37.2,3.6,-1.2,8.4,85,67,0.1677
+ver_progress_criticality_train_s2 (K=16),sel_ver_progress_criticality_train_s2_K16_s0_h10,learned,ver_progress_criticality_train_s2,16,0,10,500,38.2,34.6,42.0,500,33.6,38.2,4.6,-0.2,9.4,86,63,0.0711
+ver_progress_uniform_train_s0 (K=16),sel_ver_progress_uniform_train_s0_K16_s0_h10,learned,ver_progress_uniform_train_s0,16,0,10,500,38.2,34.6,42.0,500,33.6,38.2,4.6,-0.2,9.4,89,66,0.0769
+ver_progress_uniform_train_s1 (K=16),sel_ver_progress_uniform_train_s1_K16_s0_h10,learned,ver_progress_uniform_train_s1,16,0,10,500,39.0,35.2,42.8,500,33.6,39.0,5.4,0.4,10.6,97,70,0.0439
+ver_progress_uniform_train_s2 (K=16),sel_ver_progress_uniform_train_s2_K16_s0_h10,learned,ver_progress_uniform_train_s2,16,0,10,500,37.8,34.2,41.6,500,33.6,37.8,4.2,-0.6,9.0,88,67,0.1079
+ver_video_criticality_train_s0 (K=16),sel_ver_video_criticality_train_s0_K16_s0_h10,learned,ver_video_criticality_train_s0,16,0,10,500,36.6,32.8,40.2,500,33.6,36.6,3.0,-1.8,7.8,83,68,0.2545

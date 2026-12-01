@@ -1,0 +1,1997 @@
+{
+ "reference": "baseline_h10",
+ "runs": [
+  {
+   "kind": "baseline",
+   "scorer": "policy",
+   "K": 1,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "Policy alone",
+   "run": "baseline_h10",
+   "n": 500,
+   "success": 33.6,
+   "lo": 30.0,
+   "hi": 37.2,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 10.0,
+     "lo": 2.0,
+     "hi": 20.0
+    },
+    "1": {
+     "n": 50,
+     "success": 12.0,
+     "lo": 4.0,
+     "hi": 22.0
+    },
+    "2": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 78.0
+    },
+    "3": {
+     "n": 50,
+     "success": 57.99999999999999,
+     "lo": 44.0,
+     "hi": 72.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 76.0
+    },
+    "6": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "7": {
+     "n": 50,
+     "success": 20.0,
+     "lo": 10.0,
+     "hi": 32.0
+    },
+    "8": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "9": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    }
+   },
+   "paired": null
+  },
+  {
+   "kind": "training-free",
+   "scorer": "random",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "Random-of-K (K=16)",
+   "run": "sel_random_K16_s0_h10",
+   "n": 500,
+   "success": 34.599999999999994,
+   "lo": 31.0,
+   "hi": 38.2,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "2": {
+     "n": 50,
+     "success": 60.0,
+     "lo": 46.0,
+     "hi": 74.0
+    },
+    "3": {
+     "n": 50,
+     "success": 78.0,
+     "lo": 66.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 52.0,
+     "lo": 38.0,
+     "hi": 66.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "8": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 24.0,
+     "hi": 50.0
+    },
+    "9": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 34.599999999999994,
+    "diff": 1.0,
+    "diff_lo": -3.4000000000000004,
+    "diff_hi": 5.4,
+    "wins": 69,
+    "losses": 64,
+    "mcnemar_p": 0.7288539386735836
+   }
+  },
+  {
+   "kind": "training-free",
+   "scorer": "medoid",
+   "K": 4,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "Medoid-of-K (K=4)",
+   "run": "sel_medoid_K4_s0_h10",
+   "n": 500,
+   "success": 37.2,
+   "lo": 33.4,
+   "hi": 41.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 10.0,
+     "lo": 2.0,
+     "hi": 18.0
+    },
+    "1": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "2": {
+     "n": 50,
+     "success": 62.0,
+     "lo": 48.0,
+     "hi": 76.0
+    },
+    "3": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 57.99999999999999,
+     "lo": 44.0,
+     "hi": 72.0
+    },
+    "6": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "7": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "8": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "9": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 37.2,
+    "diff": 3.5999999999999996,
+    "diff_lo": -1.0,
+    "diff_hi": 8.200000000000001,
+    "wins": 81,
+    "losses": 63,
+    "mcnemar_p": 0.15633984208003965
+   }
+  },
+  {
+   "kind": "training-free",
+   "scorer": "medoid",
+   "K": 8,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "Medoid-of-K (K=8)",
+   "run": "sel_medoid_K8_s0_h10",
+   "n": 500,
+   "success": 38.800000000000004,
+   "lo": 35.199999999999996,
+   "hi": 42.40499999999992,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "2": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "3": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 78.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 54.0,
+     "hi": 80.0
+    },
+    "6": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "7": {
+     "n": 50,
+     "success": 14.000000000000002,
+     "lo": 6.0,
+     "hi": 24.0
+    },
+    "8": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 26.0,
+     "hi": 52.0
+    },
+    "9": {
+     "n": 50,
+     "success": 52.0,
+     "lo": 38.0,
+     "hi": 66.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 38.800000000000004,
+    "diff": 5.2,
+    "diff_lo": 0.6,
+    "diff_hi": 9.6,
+    "wins": 83,
+    "losses": 57,
+    "mcnemar_p": 0.034235661873195294
+   }
+  },
+  {
+   "kind": "training-free",
+   "scorer": "medoid",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "Medoid-of-K (K=16)",
+   "run": "sel_medoid_K16_s0_h10",
+   "n": 500,
+   "success": 38.0,
+   "lo": 34.2,
+   "hi": 41.8,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 6.0,
+     "lo": 0.0,
+     "hi": 14.000000000000002
+    },
+    "1": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "2": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.950000000000436,
+     "hi": 82.0
+    },
+    "3": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 54.0,
+     "hi": 80.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "6": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 26.0,
+     "hi": 52.0
+    },
+    "7": {
+     "n": 50,
+     "success": 16.0,
+     "lo": 6.0,
+     "hi": 26.0
+    },
+    "8": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "9": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 38.0,
+    "diff": 4.3999999999999995,
+    "diff_lo": 0.0,
+    "diff_hi": 8.799999999999999,
+    "wins": 76,
+    "losses": 54,
+    "mcnemar_p": 0.06508646998863726
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "crit_sparse_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "crit_sparse_train_s0 (K=16)",
+   "run": "sel_crit_sparse_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 37.0,
+   "lo": 33.0,
+   "hi": 41.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 16.0,
+     "lo": 6.0,
+     "hi": 26.0
+    },
+    "1": {
+     "n": 50,
+     "success": 52.0,
+     "lo": 38.0,
+     "hi": 66.0
+    },
+    "2": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "3": {
+     "n": 50,
+     "success": 54.0,
+     "lo": 40.0,
+     "hi": 68.0
+    },
+    "4": {
+     "n": 50,
+     "success": 4.0,
+     "lo": 0.0,
+     "hi": 10.0
+    },
+    "5": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 78.0
+    },
+    "6": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "7": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    },
+    "8": {
+     "n": 50,
+     "success": 20.0,
+     "lo": 10.0,
+     "hi": 32.0
+    },
+    "9": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 37.0,
+    "diff": 3.4000000000000004,
+    "diff_lo": -1.6,
+    "diff_hi": 8.4,
+    "wins": 94,
+    "losses": 77,
+    "mcnemar_p": 0.2210112486397071
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_1000_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_1000_s0 (K=16)",
+   "run": "sel_ver_outcome_criticality_train_1000_s0_K16_s0_h10",
+   "n": 500,
+   "success": 40.0,
+   "lo": 36.199999999999996,
+   "hi": 43.8,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "1": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "2": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "3": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 56.00000000000001,
+     "hi": 82.0
+    },
+    "6": {
+     "n": 50,
+     "success": 34.0,
+     "lo": 22.0,
+     "hi": 48.0
+    },
+    "7": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "8": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "9": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 24.0,
+     "hi": 50.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 40.0,
+    "diff": 6.4,
+    "diff_lo": 1.4000000000000001,
+    "diff_hi": 11.4,
+    "wins": 99,
+    "losses": 67,
+    "mcnemar_p": 0.015868784059188693
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_500_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_500_s0 (K=16)",
+   "run": "sel_ver_outcome_criticality_train_500_s0_K16_s0_h10",
+   "n": 500,
+   "success": 39.4,
+   "lo": 35.6,
+   "hi": 43.2,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 6.0,
+     "lo": 0.0,
+     "hi": 14.000000000000002
+    },
+    "1": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    },
+    "2": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "3": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 62.0,
+     "lo": 48.0,
+     "hi": 74.0
+    },
+    "6": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "7": {
+     "n": 50,
+     "success": 22.0,
+     "lo": 12.0,
+     "hi": 34.0
+    },
+    "8": {
+     "n": 50,
+     "success": 34.0,
+     "lo": 22.0,
+     "hi": 48.0
+    },
+    "9": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 24.0,
+     "hi": 50.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 39.4,
+    "diff": 5.800000000000001,
+    "diff_lo": 1.0,
+    "diff_hi": 10.4,
+    "wins": 91,
+    "losses": 62,
+    "mcnemar_p": 0.023280116964126775
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_s0",
+   "K": 4,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_s0 (K=4)",
+   "run": "sel_ver_outcome_criticality_train_s0_K4_s0_h10",
+   "n": 500,
+   "success": 41.0,
+   "lo": 37.2,
+   "hi": 44.6,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 16.0,
+     "lo": 6.0,
+     "hi": 26.0
+    },
+    "1": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "2": {
+     "n": 50,
+     "success": 82.0,
+     "lo": 70.0,
+     "hi": 92.0
+    },
+    "3": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 54.0,
+     "hi": 80.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "6": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    },
+    "7": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "8": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "9": {
+     "n": 50,
+     "success": 50.0,
+     "lo": 36.0,
+     "hi": 64.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 41.0,
+    "diff": 7.3999999999999995,
+    "diff_lo": 2.6,
+    "diff_hi": 12.0,
+    "wins": 94,
+    "losses": 57,
+    "mcnemar_p": 0.003259407359476908
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_s0",
+   "K": 8,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_s0 (K=8)",
+   "run": "sel_ver_outcome_criticality_train_s0_K8_s0_h10",
+   "n": 500,
+   "success": 39.800000000000004,
+   "lo": 35.8,
+   "hi": 43.6,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "1": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 26.0,
+     "hi": 52.0
+    },
+    "2": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "3": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "4": {
+     "n": 50,
+     "success": 4.0,
+     "lo": 0.0,
+     "hi": 10.0
+    },
+    "5": {
+     "n": 50,
+     "success": 62.0,
+     "lo": 48.0,
+     "hi": 76.0
+    },
+    "6": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "7": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "8": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "9": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 39.800000000000004,
+    "diff": 6.2,
+    "diff_lo": 1.4000000000000001,
+    "diff_hi": 11.200000000000001,
+    "wins": 98,
+    "losses": 67,
+    "mcnemar_p": 0.019242012792617363
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_s0 (K=16)",
+   "run": "sel_ver_outcome_criticality_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 41.199999999999996,
+   "lo": 37.4,
+   "hi": 45.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    },
+    "2": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 56.00000000000001,
+     "hi": 80.0
+    },
+    "3": {
+     "n": 50,
+     "success": 78.0,
+     "lo": 66.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 66.0,
+     "lo": 52.0,
+     "hi": 78.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 22.0,
+     "lo": 12.0,
+     "hi": 34.0
+    },
+    "8": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "9": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 41.199999999999996,
+    "diff": 7.6,
+    "diff_lo": 2.6,
+    "diff_hi": 12.4,
+    "wins": 100,
+    "losses": 62,
+    "mcnemar_p": 0.00351893499322376
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_s1",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_s1 (K=16)",
+   "run": "sel_ver_outcome_criticality_train_s1_K16_s0_h10",
+   "n": 500,
+   "success": 37.2,
+   "lo": 33.4,
+   "hi": 41.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "2": {
+     "n": 50,
+     "success": 56.00000000000001,
+     "lo": 42.0,
+     "hi": 70.0
+    },
+    "3": {
+     "n": 50,
+     "success": 74.0,
+     "lo": 62.0,
+     "hi": 86.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 60.0,
+     "lo": 46.0,
+     "hi": 74.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 16.0,
+     "lo": 6.0,
+     "hi": 26.0
+    },
+    "8": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 23.950000000000443,
+     "hi": 50.0
+    },
+    "9": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 37.2,
+    "diff": 3.5999999999999996,
+    "diff_lo": -1.2,
+    "diff_hi": 8.6,
+    "wins": 88,
+    "losses": 70,
+    "mcnemar_p": 0.17604418967235932
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_criticality_train_s2",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_criticality_train_s2 (K=16)",
+   "run": "sel_ver_outcome_criticality_train_s2_K16_s0_h10",
+   "n": 500,
+   "success": 41.4,
+   "lo": 37.6,
+   "hi": 45.2,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 14.000000000000002,
+     "lo": 6.0,
+     "hi": 24.0
+    },
+    "1": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "2": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 56.00000000000001,
+     "hi": 80.0
+    },
+    "3": {
+     "n": 50,
+     "success": 78.0,
+     "lo": 66.0,
+     "hi": 90.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 66.0,
+     "lo": 52.0,
+     "hi": 80.0
+    },
+    "6": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    },
+    "7": {
+     "n": 50,
+     "success": 22.0,
+     "lo": 12.0,
+     "hi": 34.0
+    },
+    "8": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    },
+    "9": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 41.4,
+    "diff": 7.8,
+    "diff_lo": 3.4000000000000004,
+    "diff_hi": 12.4,
+    "wins": 88,
+    "losses": 49,
+    "mcnemar_p": 0.0010910236162357514
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_uniform_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_uniform_train_s0 (K=16)",
+   "run": "sel_ver_outcome_uniform_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 43.6,
+   "lo": 39.800000000000004,
+   "hi": 47.4,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 16.0,
+     "lo": 6.0,
+     "hi": 26.0
+    },
+    "1": {
+     "n": 50,
+     "success": 44.0,
+     "lo": 30.0,
+     "hi": 57.99999999999999
+    },
+    "2": {
+     "n": 50,
+     "success": 80.0,
+     "lo": 68.0,
+     "hi": 90.0
+    },
+    "3": {
+     "n": 50,
+     "success": 78.0,
+     "lo": 66.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "6": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 24.0,
+     "hi": 50.0
+    },
+    "7": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "8": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "9": {
+     "n": 50,
+     "success": 52.0,
+     "lo": 38.0,
+     "hi": 66.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 43.6,
+    "diff": 10.0,
+    "diff_lo": 5.2,
+    "diff_hi": 14.6,
+    "wins": 102,
+    "losses": 52,
+    "mcnemar_p": 6.865233358189422e-05
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_uniform_train_s1",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_uniform_train_s1 (K=16)",
+   "run": "sel_ver_outcome_uniform_train_s1_K16_s0_h10",
+   "n": 500,
+   "success": 40.2,
+   "lo": 36.4,
+   "hi": 44.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "2": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "3": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 78.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "8": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 26.0,
+     "hi": 52.0
+    },
+    "9": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 40.2,
+    "diff": 6.6000000000000005,
+    "diff_lo": 1.6,
+    "diff_hi": 11.4,
+    "wins": 95,
+    "losses": 62,
+    "mcnemar_p": 0.010422962029359092
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_outcome_uniform_train_s2",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_outcome_uniform_train_s2 (K=16)",
+   "run": "sel_ver_outcome_uniform_train_s2_K16_s0_h10",
+   "n": 500,
+   "success": 41.8,
+   "lo": 38.0,
+   "hi": 45.6,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 14.000000000000002,
+     "lo": 6.0,
+     "hi": 24.0
+    },
+    "1": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "2": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "3": {
+     "n": 50,
+     "success": 74.0,
+     "lo": 62.0,
+     "hi": 86.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "6": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "7": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "8": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 22.0,
+     "hi": 50.0
+    },
+    "9": {
+     "n": 50,
+     "success": 52.0,
+     "lo": 38.0,
+     "hi": 66.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 41.8,
+    "diff": 8.200000000000001,
+    "diff_lo": 3.5999999999999996,
+    "diff_hi": 12.6,
+    "wins": 93,
+    "losses": 52,
+    "mcnemar_p": 0.0008332149554767807
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_criticality_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_criticality_train_s0 (K=16)",
+   "run": "sel_ver_progress_criticality_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 38.2,
+   "lo": 34.4,
+   "hi": 42.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 4.0,
+     "lo": 0.0,
+     "hi": 10.0
+    },
+    "1": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "2": {
+     "n": 50,
+     "success": 62.0,
+     "lo": 48.0,
+     "hi": 74.0
+    },
+    "3": {
+     "n": 50,
+     "success": 78.0,
+     "lo": 66.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "5": {
+     "n": 50,
+     "success": 64.0,
+     "lo": 50.0,
+     "hi": 76.0
+    },
+    "6": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 26.0,
+     "hi": 52.0
+    },
+    "7": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "8": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "9": {
+     "n": 50,
+     "success": 48.0,
+     "lo": 34.0,
+     "hi": 62.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 38.2,
+    "diff": 4.6,
+    "diff_lo": -0.4,
+    "diff_hi": 9.6,
+    "wins": 95,
+    "losses": 72,
+    "mcnemar_p": 0.08837580839996555
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_criticality_train_s1",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_criticality_train_s1 (K=16)",
+   "run": "sel_ver_progress_criticality_train_s1_K16_s0_h10",
+   "n": 500,
+   "success": 37.2,
+   "lo": 33.6,
+   "hi": 41.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "1": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "2": {
+     "n": 50,
+     "success": 57.99999999999999,
+     "lo": 44.0,
+     "hi": 72.0
+    },
+    "3": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 54.0,
+     "hi": 80.0
+    },
+    "4": {
+     "n": 50,
+     "success": 4.0,
+     "lo": 0.0,
+     "hi": 10.0
+    },
+    "5": {
+     "n": 50,
+     "success": 74.0,
+     "lo": 62.0,
+     "hi": 86.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "8": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "9": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 37.2,
+    "diff": 3.5999999999999996,
+    "diff_lo": -1.2,
+    "diff_hi": 8.4,
+    "wins": 85,
+    "losses": 67,
+    "mcnemar_p": 0.16772199317919748
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_criticality_train_s2",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_criticality_train_s2 (K=16)",
+   "run": "sel_ver_progress_criticality_train_s2_K16_s0_h10",
+   "n": 500,
+   "success": 38.2,
+   "lo": 34.599999999999994,
+   "hi": 42.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 4.0,
+     "lo": 0.0,
+     "hi": 10.0
+    },
+    "1": {
+     "n": 50,
+     "success": 28.000000000000004,
+     "lo": 16.0,
+     "hi": 40.0
+    },
+    "2": {
+     "n": 50,
+     "success": 60.0,
+     "lo": 46.0,
+     "hi": 74.0
+    },
+    "3": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "6": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "7": {
+     "n": 50,
+     "success": 32.0,
+     "lo": 20.0,
+     "hi": 46.0
+    },
+    "8": {
+     "n": 50,
+     "success": 22.0,
+     "lo": 12.0,
+     "hi": 34.0
+    },
+    "9": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 38.2,
+    "diff": 4.6,
+    "diff_lo": -0.2,
+    "diff_hi": 9.4,
+    "wins": 86,
+    "losses": 63,
+    "mcnemar_p": 0.0711392743591131
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_uniform_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_uniform_train_s0 (K=16)",
+   "run": "sel_ver_progress_uniform_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 38.2,
+   "lo": 34.599999999999994,
+   "hi": 42.0,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 14.000000000000002,
+     "lo": 6.0,
+     "hi": 24.0
+    },
+    "1": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "2": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 56.00000000000001,
+     "hi": 80.0
+    },
+    "3": {
+     "n": 50,
+     "success": 74.0,
+     "lo": 62.0,
+     "hi": 86.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 74.0,
+     "lo": 62.0,
+     "hi": 86.0
+    },
+    "6": {
+     "n": 50,
+     "success": 42.0,
+     "lo": 28.000000000000004,
+     "hi": 56.00000000000001
+    },
+    "7": {
+     "n": 50,
+     "success": 18.0,
+     "lo": 8.0,
+     "hi": 30.0
+    },
+    "8": {
+     "n": 50,
+     "success": 20.0,
+     "lo": 10.0,
+     "hi": 32.0
+    },
+    "9": {
+     "n": 50,
+     "success": 46.0,
+     "lo": 32.0,
+     "hi": 60.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 38.2,
+    "diff": 4.6,
+    "diff_lo": -0.2,
+    "diff_hi": 9.4,
+    "wins": 89,
+    "losses": 66,
+    "mcnemar_p": 0.07687597125332386
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_uniform_train_s1",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_uniform_train_s1 (K=16)",
+   "run": "sel_ver_progress_uniform_train_s1_K16_s0_h10",
+   "n": 500,
+   "success": 39.0,
+   "lo": 35.199999999999996,
+   "hi": 42.8,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 10.0,
+     "lo": 2.0,
+     "hi": 20.0
+    },
+    "1": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "2": {
+     "n": 50,
+     "success": 66.0,
+     "lo": 52.0,
+     "hi": 78.0
+    },
+    "3": {
+     "n": 50,
+     "success": 76.0,
+     "lo": 64.0,
+     "hi": 88.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "6": {
+     "n": 50,
+     "success": 38.0,
+     "lo": 24.0,
+     "hi": 52.0
+    },
+    "7": {
+     "n": 50,
+     "success": 22.0,
+     "lo": 10.0,
+     "hi": 34.0
+    },
+    "8": {
+     "n": 50,
+     "success": 34.0,
+     "lo": 22.0,
+     "hi": 48.0
+    },
+    "9": {
+     "n": 50,
+     "success": 34.0,
+     "lo": 22.0,
+     "hi": 48.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 39.0,
+    "diff": 5.4,
+    "diff_lo": 0.4,
+    "diff_hi": 10.6,
+    "wins": 97,
+    "losses": 70,
+    "mcnemar_p": 0.0439023853580117
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_progress_uniform_train_s2",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_progress_uniform_train_s2 (K=16)",
+   "run": "sel_ver_progress_uniform_train_s2_K16_s0_h10",
+   "n": 500,
+   "success": 37.8,
+   "lo": 34.2,
+   "hi": 41.6,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 22.0,
+     "hi": 50.0
+    },
+    "2": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 54.0,
+     "hi": 80.0
+    },
+    "3": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 56.00000000000001,
+     "hi": 82.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 72.0,
+     "lo": 60.0,
+     "hi": 84.0
+    },
+    "6": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 22.0,
+     "hi": 50.0
+    },
+    "7": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "8": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "9": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 22.0,
+     "hi": 50.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 37.8,
+    "diff": 4.2,
+    "diff_lo": -0.6,
+    "diff_hi": 9.0,
+    "wins": 88,
+    "losses": 67,
+    "mcnemar_p": 0.10787772038387636
+   }
+  },
+  {
+   "kind": "learned",
+   "scorer": "ver_video_criticality_train_s0",
+   "K": 16,
+   "seed": 0,
+   "h": 10,
+   "tag": "",
+   "label": "ver_video_criticality_train_s0 (K=16)",
+   "run": "sel_ver_video_criticality_train_s0_K16_s0_h10",
+   "n": 500,
+   "success": 36.6,
+   "lo": 32.800000000000004,
+   "hi": 40.2,
+   "per_task": {
+    "0": {
+     "n": 50,
+     "success": 8.0,
+     "lo": 2.0,
+     "hi": 16.0
+    },
+    "1": {
+     "n": 50,
+     "success": 34.0,
+     "lo": 22.0,
+     "hi": 48.0
+    },
+    "2": {
+     "n": 50,
+     "success": 57.99999999999999,
+     "lo": 44.0,
+     "hi": 72.0
+    },
+    "3": {
+     "n": 50,
+     "success": 70.0,
+     "lo": 57.99999999999999,
+     "hi": 82.0
+    },
+    "4": {
+     "n": 50,
+     "success": 2.0,
+     "lo": 0.0,
+     "hi": 6.0
+    },
+    "5": {
+     "n": 50,
+     "success": 68.0,
+     "lo": 56.00000000000001,
+     "hi": 80.0
+    },
+    "6": {
+     "n": 50,
+     "success": 40.0,
+     "lo": 26.0,
+     "hi": 54.0
+    },
+    "7": {
+     "n": 50,
+     "success": 24.0,
+     "lo": 12.0,
+     "hi": 36.0
+    },
+    "8": {
+     "n": 50,
+     "success": 26.0,
+     "lo": 14.000000000000002,
+     "hi": 38.0
+    },
+    "9": {
+     "n": 50,
+     "success": 36.0,
+     "lo": 24.0,
+     "hi": 50.0
+    }
+   },
+   "paired": {
+    "n_pairs": 500,
+    "ref_success": 33.6,
+    "run_success": 36.6,
+    "diff": 3.0,
+    "diff_lo": -1.7999999999999998,
+    "diff_hi": 7.8,
+    "wins": 83,
+    "losses": 68,
+    "mcnemar_p": 0.25450029334259033
+   }
+  }
+ ],
+ "headroom": null
+}
