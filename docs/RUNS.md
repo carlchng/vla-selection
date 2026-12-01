@@ -88,11 +88,10 @@ What it told us:
 - **Uniform weighting beat criticality weighting in all 3 seeds** (by 2.4, 3.0 and 0.4 points), the opposite
   of the DiVeR paper. Consistent with criticality u barely tracking where progress happens.
 - **Step 2 (Robometer progress labels) does not help.** Progress verifiers land at medoid's level in every
-  seed, about 3-4 points below outcome labels (not significant per seed). Video-only is lowest. The ranking
-  follows how closely the labels reflect the real outcome: outcome > progress > video-only. Likely reason:
-  in LIBERO-Long many failures come after real progress, and Robometer calls 1 in 5 failures a success.
-- Per seed, the edge over medoid is about 3-6 points and only sometimes significant; pooling the 3 seeds is the
-  next analysis.
+  seed, about 3-4 points below outcome labels. Video-only is lowest. The ranking follows how closely the
+  labels reflect the real outcome: outcome > progress > video-only. Section 5 explains why.
+- Per seed, the edge over medoid is about 3-6 points and only sometimes significant; pooled over the 3 seeds
+  (section 5) the outcome + uniform verifier beats medoid significantly.
 
 ### Design B
 
@@ -124,15 +123,94 @@ What it told us: most of the gain is already there with 4 candidates; going to 8
 What it told us: more data helps a little, with diminishing returns; 500 episodes (still more than DiVeR's
 300) already gives most of the gain.
 
+## 5. Pooled analyses and extra figures
+
+All CPU-only, seconds each, from the runs above. Outputs in `results/`.
+
+### Seeds pooled (`scripts/pooled_results.py` -> `results/pooled_results.md`, `main_results.png`, `k_sweep.png`, `data_size.png`)
+
+How: each eval episode's outcome is averaged over the 3 training seeds (0, 1/3, 2/3 or 1), then compared
+episode by episode; 95% CI from a paired bootstrap over episodes resampled within task, two-sided bootstrap p.
+The CI covers variation across eval episodes with the 3 seeds fixed; the seed-to-seed spread is about +-2 points.
+
+| Variant | Seeds 0 / 1 / 2 | Mean +- std | 95% CI |
+|---|---|---|---|
+| Outcome + uniform | 43.6 / 40.2 / 41.8 | **41.9 +- 1.7** | [39.1, 44.6] |
+| Outcome + criticality (DiVeR) | 41.2 / 37.2 / 41.4 | **39.9 +- 2.4** | [37.2, 42.6] |
+| Progress + uniform | 38.2 / 39.0 / 37.8 | 38.3 +- 0.6 | [35.7, 41.0] |
+| Progress + criticality | 38.2 / 37.2 / 38.2 | 37.9 +- 0.6 | [35.1, 40.5] |
+
+| Comparison (pooled) | Difference (pts) | 95% CI | p | Per seed |
+|---|---|---|---|---|
+| Outcome + uniform vs policy alone | +8.3 | [+4.3, +12.2] | < 0.001 | +10.0, +6.6, +8.2 |
+| **Outcome + uniform vs medoid-of-16** | **+3.9** | [+0.2, +7.5] | **0.042** | +5.6, +2.2, +3.8 |
+| DiVeR vs policy alone | +6.3 | [+2.5, +10.3] | 0.0014 | +7.6, +3.6, +7.8 |
+| DiVeR vs medoid-of-16 | +1.9 | [-1.6, +5.5] | 0.29 | +3.2, -0.8, +3.4 |
+| Progress + uniform vs policy alone | +4.7 | [+0.5, +8.7] | 0.028 | +4.6, +5.4, +4.2 |
+| Progress + uniform vs medoid-of-16 | +0.3 | [-3.3, +4.1] | 0.87 | +0.2, +1.0, -0.2 |
+| Progress + criticality vs policy alone | +4.3 | [+0.1, +8.3] | 0.045 | +4.6, +3.6, +4.6 |
+| Progress + criticality vs medoid-of-16 | -0.1 | [-4.1, +3.7] | 0.92 | +0.2, -0.8, +0.2 |
+| **Outcome vs progress labels (uniform)** | **+3.5** | [+0.5, +6.5] | **0.023** | |
+| Outcome vs progress labels (criticality) | +2.1 | [-0.9, +5.0] | 0.17 | |
+| Uniform vs criticality weighting (outcome) | +1.9 | [-0.7, +4.6] | 0.17 | |
+| Uniform vs criticality weighting (progress) | +0.5 | [-2.3, +3.2] | 0.75 | |
+
+What it told us:
+- **A verifier trained on real outcomes beats both the policy (+8.3) and the best training-free method,
+  medoid (+3.9), significantly** once the 3 seeds are pooled.
+- **Robometer progress labels are significantly worse than real outcome labels** (+3.5 for outcome, uniform
+  weighting). Progress verifiers still beat the policy (+4.3 to +4.7) but only match medoid, which needs no
+  training.
+- **DiVeR's criticality weighting did not help here**: uniform was better in every seed (+1.9 pooled, not
+  significant), the opposite of the paper.
+
+### Why progress labels don't help (`scripts/progress_curves.py` -> `results/progress_curves.png`, `.json`)
+
+How: every training rollout's Robometer progress put on a 0-1 time axis; successes (740) vs failures (1,260).
+
+| Measure | Value |
+|---|---|
+| Failed episodes reaching progress >= 0.5 | **94%** |
+| Failed episodes reaching >= 0.8 | **40%** |
+| Median peak progress of a failure | 0.75, reached at **56%** of the episode |
+| Final progress (median): successes / failures | 0.91 / 0.46 |
+
+What it told us: almost every failure makes real progress, usually most of the way, peaks around the middle of
+the episode and then falls apart. Progress labels therefore mark the first half of a typical failure as good,
+and early on successes and failures look alike; what separates them happens later. Outcome labels mark the
+whole failed episode as bad, which is what teaches the verifier to avoid paths that end in failure. Together with
+Robometer calling 1 in 5 failures a success, this explains outcome > progress > video-only.
+
+### Test-time cost (`scripts/cost_table.py` -> `results/cost_table.md`, `.json`)
+
+How: every eval episode records its wall-clock time and the time spent inside the policy step (sampling all K
+candidates and scoring them).
+
+| Method | Success % | Wall time per episode (s) | Policy time per decision (ms) |
+|---|---|---|---|
+| Policy alone (1 sample) | 33.6 | 35.3 | 610 |
+| Medoid-of-4 / DiVeR verifier K = 4 | 37.2 / 41.0 | 30.2 / 29.3 | 523 / 524 |
+| Medoid-of-8 / DiVeR verifier K = 8 | 38.8 / 39.8 | 21.4 / 24.5 | 357 / 413 |
+| Medoid-of-16 / DiVeR verifier K = 16 | 38.0 / 41.2 | 50.2 / 51.9 | 948 / 1009 |
+| Outcome + uniform verifier, K = 16 | 43.6 | 45.4 | 877 |
+| Random-of-16 | 34.6 | 51.3 | 941 |
+| Design B critic, K = 16 | 37.0 | 25.0 | 407 |
+
+What it told us: timing depends mostly on which GPU a run landed on and how busy it was (the K = 8 runs were the
+fastest overall), so only same-K comparisons are meaningful. At the same K the learned verifier costs the same as
+medoid, so scoring is effectively free. The cost of selection is drawing the K candidates: on our shared GPUs
+K = 16 took ~0.9-1.0 s per decision vs ~0.6 s for the policy alone (~1.5x, ~50 s vs ~35 s per episode), while the
+isolated sampler check on a dedicated A40 found ~0.58 s per decision at any K.
+
 ---
 
-## 5. Not used
+## 6. Not used
 
 - Carl's Nov 22 collection chain (jobs 14469815-17): stopped after ~20 s on missing train states, produced no
   data (see `docs/TROUBLESHOOTING.md`).
 - The milestone baseline (34.0%) as a comparison reference: all paired comparisons use the rerun `baseline_h10` (33.6%) so every method is compared in one folder.
 - Ruchir's per-task comparison JSONs (`/scratch1/ruchirbh/vla-selection/runs/comparisons/`): covered by
-  `results/` and the pooled-seed analysis.
+  `results/` and the pooled-seed analysis (section 5).
 
 ## Contributions
 
