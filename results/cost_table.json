@@ -1,0 +1,72 @@
+{
+ "Policy alone (1 sample)": {
+  "run": "baseline_h10",
+  "success": 33.6,
+  "wall_s": 35.32315986669203,
+  "policy_ms_per_decision": 610.2357752572833,
+  "decisions": 43.502
+ },
+ "Random-of-16": {
+  "run": "sel_random_K16_s0_h10",
+  "success": 34.599999999999994,
+  "wall_s": 51.280113573769576,
+  "policy_ms_per_decision": 940.6051566627033,
+  "decisions": 43.284
+ },
+ "Medoid-of-4": {
+  "run": "sel_medoid_K4_s0_h10",
+  "success": 37.2,
+  "wall_s": 30.204430675541982,
+  "policy_ms_per_decision": 523.0346756843405,
+  "decisions": 42.702
+ },
+ "Medoid-of-8": {
+  "run": "sel_medoid_K8_s0_h10",
+  "success": 38.800000000000004,
+  "wall_s": 21.44329458575556,
+  "policy_ms_per_decision": 356.8749643577886,
+  "decisions": 42.318
+ },
+ "Medoid-of-16": {
+  "run": "sel_medoid_K16_s0_h10",
+  "success": 38.0,
+  "wall_s": 50.21934798630327,
+  "policy_ms_per_decision": 947.7540628509903,
+  "decisions": 42.14
+ },
+ "DiVeR verifier, K = 4": {
+  "run": "sel_ver_outcome_criticality_train_s0_K4_s0_h10",
+  "success": 41.0,
+  "wall_s": 29.340066522774286,
+  "policy_ms_per_decision": 524.2255927301422,
+  "decisions": 41.356
+ },
+ "DiVeR verifier, K = 8": {
+  "run": "sel_ver_outcome_criticality_train_s0_K8_s0_h10",
+  "success": 39.800000000000004,
+  "wall_s": 24.515499626253266,
+  "policy_ms_per_decision": 413.4733310573008,
+  "decisions": 42.194
+ },
+ "DiVeR verifier, K = 16": {
+  "run": "sel_ver_outcome_criticality_train_s0_K16_s0_h10",
+  "success": 41.199999999999996,
+  "wall_s": 51.93907744327234,
+  "policy_ms_per_decision": 1008.9858386253305,
+  "decisions": 41.39
+ },
+ "Outcome + uniform verifier, K = 16": {
+  "run": "sel_ver_outcome_uniform_train_s0_K16_s0_h10",
+  "success": 43.6,
+  "wall_s": 45.36388407115894,
+  "policy_ms_per_decision": 877.2893113251706,
+  "decisions": 40.964
+ },
+ "Design B critic, K = 16": {
+  "run": "sel_crit_sparse_train_s0_K16_s0_h10",
+  "success": 37.0,
+  "wall_s": 24.997295710564124,
+  "policy_ms_per_decision": 407.0498131198659,
+  "decisions": 43.116
+ }
+}
