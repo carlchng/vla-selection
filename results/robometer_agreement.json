@@ -1,0 +1,72 @@
+{
+ "n_episodes": 2000,
+ "threshold": 0.5,
+ "sim_success_rate": 0.37,
+ "robometer_success_rate": 0.4925,
+ "confusion": {
+  "tp": 738,
+  "fp": 247,
+  "fn": 2,
+  "tn": 1013
+ },
+ "accuracy": 0.8755,
+ "precision": 0.749238578680203,
+ "recall": 0.9972972972972973,
+ "false_success_rate_on_failures": 0.19603174603174603,
+ "auroc_s_final": 0.959173637923638,
+ "auroc_p_final": 0.9364757614757615,
+ "best_threshold_for_reference": 0.79,
+ "best_accuracy_for_reference": 0.9015,
+ "per_task": {
+  "0": {
+   "n": 200,
+   "sim_success": 0.14,
+   "accuracy": 0.94
+  },
+  "1": {
+   "n": 200,
+   "sim_success": 0.32,
+   "accuracy": 0.98
+  },
+  "2": {
+   "n": 200,
+   "sim_success": 0.6,
+   "accuracy": 0.985
+  },
+  "3": {
+   "n": 200,
+   "sim_success": 0.71,
+   "accuracy": 0.81
+  },
+  "4": {
+   "n": 200,
+   "sim_success": 0.01,
+   "accuracy": 0.875
+  },
+  "5": {
+   "n": 200,
+   "sim_success": 0.62,
+   "accuracy": 0.755
+  },
+  "6": {
+   "n": 200,
+   "sim_success": 0.4,
+   "accuracy": 0.83
+  },
+  "7": {
+   "n": 200,
+   "sim_success": 0.175,
+   "accuracy": 0.87
+  },
+  "8": {
+   "n": 200,
+   "sim_success": 0.36,
+   "accuracy": 0.83
+  },
+  "9": {
+   "n": 200,
+   "sim_success": 0.365,
+   "accuracy": 0.88
+  }
+ }
+}
