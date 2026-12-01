@@ -1,0 +1,10 @@
+{
+ "n_success": 740,
+ "n_failure": 1260,
+ "failure_peak_progress_median": 0.7495122849941254,
+ "failure_frac_peak_ge_0_5": 0.9373015873015873,
+ "failure_frac_peak_ge_0_8": 0.4031746031746032,
+ "failure_peak_time_median": 0.5576923076923077,
+ "failure_final_progress_median": 0.462216392159462,
+ "success_final_progress_median": 0.9070497155189514
+}
