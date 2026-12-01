@@ -12,5 +12,6 @@ module purge >/dev/null 2>&1 || true
 module load conda >/dev/null 2>&1 || true
 eval "$(conda shell.bash hook)"
 conda activate vlasel 2>/dev/null || echo "carc/env.sh: conda env vlasel not built yet (sbatch carc/setup.sbatch)"
+export PATH="$CONDA_PREFIX/bin:$PATH"
 mkdir -p "$VLASEL_ROOT/logs"
 cd "$VLASEL_ROOT"
